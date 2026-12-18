@@ -3,7 +3,7 @@ import { projects } from "./site-data";
 
 export const searchItems = [
   ...articles.map((article) => ({
-    type: "笔记",
+    type: "文章",
     archived: article.archived,
     title: article.title,
     description: article.description,
@@ -12,7 +12,7 @@ export const searchItems = [
     href: `/articles/${article.slug}`,
   })),
   ...projects.map((project) => ({
-    type: "作品",
+    type: "项目",
     archived: project.archived,
     title: project.title,
     description: project.summary,

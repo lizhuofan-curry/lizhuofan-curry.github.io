@@ -1,29 +1,13 @@
-# Zhuo personal site · 2026-10-23
+# Zhuo 的个人空间 · 2026-12-18
 
-Confirmed brief: warm, friendly developer portfolio; interactive Nailoong avatar; all content reconsidered from public GitHub; welcome + selected work; Chinese; markdown authoring; existing Vercel project and domain. Code destination /Users/zhuo/vibe/个人网站.
+首页是一张名片。白色卡片位于淡彩背景中央，顶部是“我、文章、小项目们”，中央是原创 Q 版人物，底部是六个常用操作。以灰蓝色为默认色，提供薄荷、蜜桃、浅紫和深色模式。色彩通过 CSS 变量统一定义。
 
-Palette: paper #faf9f6, ink #263b39, sea #27746b, mint #e0eee7, sky #e9f0f8, honey #f8e6ac. Dark: deep green #172522, surfaces #21322e, readable mint #a9d6c3.
-Type: locally bundled Geist for Latin, PingFang SC/system Chinese. Deliberate weight and spacious type scale; no remote fonts.
-Layout: 1120px maximum, left-aligned copy, large greeting beside an interactive character vignette. One large editorial project panel, two smaller project presentations; simple note rows. Persistent floating navigation. On mobile greeting, mascot, then works.
+参考 https://im.daidr.me/ 的菜单展开、圆形入口提示和从名片翻转至导航的交互。卡片、人物和转场在此仓库独立实现。没有使用参考网站的头像、背景或源码。
 
-```
-zhuo.          [首页 作品 笔记 关于]       search theme
+跨文档 View Transitions 将首页名片和内页导航关联。浏览器不支持时走普通链接。减少动态效果时取消转场、漂浮、眨眼和跟随，保留问候文字和按键操作。
 
-在学习，也在创造          奶龙 / hello bubble
-你好，我是 Zhuo。         playful mint shape
-探索 AI，也把想法做成…
-[看看作品]  GitHub
+旧地址 /about 重定向到首页。项目按应用与工具、学习实验展示，使用仓库里的历史界面截图和明确标注的课表示意。文章与作品相互引用，归档内容保留原有链接。
 
-最近做的东西                                  全部作品
-问渠 description       large repository screenshot
-HenuBCI concept        拾词 repository screenshot
+文章索引由小名片、提示栏和图文列表组成，使用文章注册表的 excerpt 作为摘要。阅读页的目录随滚动更新，手机上横向显示。项目分类保留所有条目，横向滑动或按左右按钮浏览。点击导航后若等待超过 185 毫秒，才显示三球加载提示。时钟展示北京时间，不代表本人在线状态。
 
-写下来，慢慢想明白                 short note rows
-来聊聊新的想法                      email + GitHub
-```
-
-Motion: first arrival understated composition; cross-document View Transitions preserve nav and transition content; custom 240ms ease-out; avatar pointer parallax and click feedback, keyboard instant. No perpetual hero motion. Reduced-motion turns off all nonessential motion. Product links expose full pages. Native dialog handles search focus/Escape. No artificial social proof, counts, job titles or live status.
-
-Critique: a generic hero and equal card grid would lose the reference's personal warmth. Revised to an interactive character vignette, tactile bookmark-like navigation, unequal project composition and useful reading rows. Chosen warm palette is explicit user preference; no unrelated gradients, decorative numbered labels, or dashboard chrome.
-
-Content: 3 source-backed selected products; 2 experiments. New repo-derived technical notes explicitly linked to sources, older articles kept under archive for existing URLs. No invented personal anecdotes or performance claims. HenuBCI preview is explicitly a capability illustration, not a product screenshot. Repository screenshots labeled as such.
+文章卡片展示仓库收录日期、分类与估计阅读时长。详情页的“阅读原文”跳至本站正文。摘要预先根据正文编写。收录日期取自可见的 Git 历史，可能晚于首发日期。

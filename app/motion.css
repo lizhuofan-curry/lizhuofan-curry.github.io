@@ -1,0 +1,239 @@
+@keyframes drift {
+  to {
+    transform: translate(14px, -24px) rotate(14deg);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(9px) scale(0.9);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(52px) scale(0.976);
+  }
+}
+@keyframes depart {
+  to {
+    opacity: 0;
+    transform: translateX(-36px) scale(0.98);
+  }
+}
+@keyframes front {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  48%,
+  100% {
+    opacity: 0;
+    transform: perspective(1000px) rotateY(-93deg) rotateZ(-16deg) scale(0.91);
+  }
+}
+@keyframes back {
+  0%,
+  44% {
+    opacity: 0;
+    transform: perspective(1000px) rotateY(89deg) rotateZ(12deg) scale(0.93);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+@media (hover: none) and (prefers-reduced-motion: no-preference),
+  (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .mast {
+    animation: pop 0.35s var(--ease) backwards;
+  }
+  .reading-card {
+    animation: fade-in 0.3s ease-out backwards;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .calling-card,
+  .mast {
+    view-transition-name: identity;
+  }
+  .page-shell {
+    view-transition-name: content;
+  }
+  .sky {
+    view-transition-name: background;
+  }
+  .footer {
+    view-transition-name: footer;
+  }
+  .calling-card {
+    animation: pop 0.48s var(--ease);
+  }
+  ::view-transition-group(identity) {
+    animation-duration: 0.78s;
+    animation-timing-function: cubic-bezier(0.44, 0.04, 0.17, 1);
+  }
+  ::view-transition-old(identity),
+  ::view-transition-new(identity) {
+    height: auto;
+    width: 100%;
+    top: 50%;
+    translate: 0 -50%;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(identity) {
+    animation: front 0.78s cubic-bezier(0.45, 0, 0.2, 1) both;
+  }
+  ::view-transition-new(identity) {
+    animation: back 0.78s cubic-bezier(0.45, 0, 0.2, 1) both;
+  }
+  ::view-transition-old(content) {
+    animation: depart 0.2s ease-in both;
+  }
+  ::view-transition-new(content) {
+    animation: arrive 0.43s 0.26s var(--ease) both;
+  }
+  ::view-transition-group(content) {
+    animation-duration: 0.45s;
+  }
+  ::view-transition-group(background) {
+    z-index: 0;
+  }
+  ::view-transition-group(footer) {
+    animation-duration: 0.56s;
+  }
+  ::view-transition-group(identity) {
+    z-index: 3;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.18s;
+  }
+  .search-dialog[open] {
+    animation: pop 0.25s var(--ease);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+:root:active-view-transition .calling-card {
+  animation: none;
+}
+.pending:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  animation: fade-in 0.23s ease-out;
+  pointer-events: none;
+}
+.orbit {
+  height: 100px;
+  width: 100px;
+  border: 1px solid var(--rim);
+  border-radius: 50%;
+  position: relative;
+  overflow: hidden;
+}
+.orbit i {
+  position: absolute;
+  inset: 34%;
+  animation: orbit 1.5s ease-in-out infinite;
+  background: var(--bg);
+  border-radius: 50%;
+}
+.orbit i:nth-child(2) {
+  background: var(--rim);
+  animation-delay: -0.17s;
+}
+.orbit i:nth-child(3) {
+  background: var(--button);
+  animation-delay: -0.34s;
+}
+@keyframes orbit {
+  0%,
+  100% {
+    transform: rotate(0) translateY(0) scale(1);
+  }
+  50% {
+    transform: rotate(210deg) translateY(-42px) scale(0.48);
+  }
+  99% {
+    transform: rotate(360deg) translateY(0) scale(1);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ring {
+  0%,
+  20%,
+  100% {
+    transform: rotate(0);
+  }
+  4%,
+  12% {
+    transform: rotate(-12deg);
+  }
+  8%,
+  16% {
+    transform: rotate(12deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  .menu a {
+    transition: transform 0.18s;
+  }
+  .entry,
+  .shelf {
+    animation: arrive 0.5s var(--ease) backwards;
+  }
+  .entry:nth-child(2),
+  .shelf:nth-child(2) {
+    animation-delay: 0.09s;
+  }
+  .entry:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  .calling-card .tool {
+    animation: pop 0.35s var(--ease) backwards;
+  }
+  .calling-card .tool:nth-child(2) {
+    animation-delay: 0.055s;
+  }
+  .calling-card .tool:nth-child(3) {
+    animation-delay: 0.11s;
+  }
+  .calling-card .tool:nth-child(4) {
+    animation-delay: 0.165s;
+  }
+  .calling-card .tool:nth-child(6) {
+    animation-delay: 0.22s;
+  }
+  .calling-card .tool:nth-child(7) {
+    animation-delay: 0.275s;
+  }
+}

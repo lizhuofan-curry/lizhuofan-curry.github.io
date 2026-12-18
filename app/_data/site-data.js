@@ -23,23 +23,19 @@ export const projects = [
   },
   {
     slug: "llm-pretrain",
-    title: "LLM 预训练实验室",
-    summary: "从手写 BPE 开始，理解文本怎样变成 token，以及训练系统的资源约束。",
+    title: "大模型架构与预训练",
+    summary: "从解码器和因果掩码学起，记录注意力机制的实验与后续预训练计划。",
     category: "学习实验",
-    copy: "从手写 BPE 开始，理解文本怎样变成 token，以及训练系统的资源约束。",
-    question: "怎样把一个概念拆成可以观察、运行与回看的步骤？",
-    href: "https://github.com/lizhuofan-curry/LLM_Pretrain",
-    tags: [
-      "Python",
-      "Tokenizer",
-      "PyTorch"
-    ],
+    copy: "先把下一词预测拆开，观察每个位置能看见哪些词，再比较不同注意力结构怎样组织信息。",
+    question: "训练语言模型时，怎样防止它提前看到下一个词？",
+    href: "https://github.com/lizhuofan-curry/LLM-Pretrain-And-Infra",
+    tags: ["Python", "Transformer", "PyTorch"],
     highlights: [
-      "手写 SimpleBPE，观察统计、合并、编码与解码。",
-      "使用 Byte-Level BPE，并比较 tiktoken 与 Qwen Tokenizer。",
-      "整理显存、FLOPs、MFU、带宽与 DDP 基础。"
+      "解码器主干、下一词预测与因果掩码的学习记录。",
+      "注意力机制的学习任务涉及 MHA、GQA、MLA 和 RoPE。",
+      "后续计划包括手写 BPE 分词器、语料清洗与训练稳定性实验。"
     ],
-    boundary: "语料管线正在扩展，Transformer 与完整单卡、多卡预训练仍在计划中。",
+    boundary: "仓库按章节记录进度。分词器和完整预训练仍在计划中，具体实现以各章节代码为准。",
     featured: false,
     accent: "sky"
   },

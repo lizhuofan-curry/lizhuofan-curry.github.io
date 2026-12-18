@@ -1,3 +1,40 @@
+import { DocumentLink } from "../_components/DocumentLink";
 import { siteConfig } from "../_data/site";
-export const metadata={title:"隐私与说明",alternates:{canonical:"/privacy"}};
-export default function Privacy(){return <main id="main-content" className="page-shell inner-page legal-page"><a className="back-link" href="/">← 回到首页</a><h1>隐私与说明</h1><div className="prose"><h2>关于这个空间</h2><p>这是 Zhuo 的个人网站，展示公开项目与学习笔记。项目介绍依据公开仓库整理，在线产品的实际功能以对应项目为准。</p><h2>浏览与本地偏好</h2><p>本站没有账户注册、评论表单或站点自建的访问统计。深浅色偏好保存在当前浏览器的 localStorage 中；当前会话的输入方式保存在 sessionStorage 中，用于减少键盘操作时的动画。这些偏好不会由本站上传。</p><h2>搜索</h2><p>页面中的搜索在浏览器内匹配本站公开文章和项目。只读搜索接口也只返回这些公开内容。</p><h2>外部链接</h2><p>GitHub、项目演示及邮件链接会转到相应服务。托管服务商可能按其政策处理正常请求日志；第三方网站有独立的隐私政策。</p><h2>素材与角色</h2><p>奶龙角色属于第七印象。本网站中的奶龙为 AI 辅助制作的非官方同人插画，仅作为站主喜爱的互动形象，不代表官方授权、合作或背书。项目界面图来自站主公开项目仓库，可能展示历史版本。HenuBCI 图示是功能示意，不包含真实成员资料。</p><h2>联系</h2><p>关于网站内容与素材，请联系 <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>。</p></div></main>;}
+export const metadata = { title: "隐私与说明", alternates: { canonical: "/privacy" } };
+export default function Privacy() {
+  return (
+    <main id="main-content" className="page-shell inner-page legal-page">
+      <DocumentLink className="back-link" href="/">
+        ← 回到首页
+      </DocumentLink>
+      <h1>隐私与说明</h1>
+      <div className="prose">
+        <h2>关于这个空间</h2>
+        <p>
+          这是 Zhuo
+          的个人网站，展示公开项目与学习笔记。项目介绍依据公开仓库整理，在线产品的实际功能以对应项目为准。
+        </p>
+        <h2>浏览与本地偏好</h2>
+        <p>深浅模式和配色偏好保存在当前浏览器的 localStorage 中。这些偏好不会由本站上传。</p>
+        <h2>阅读与评论</h2>
+        <p>公开站点暂未启用阅读计数和评论功能。</p>
+        <h2>搜索</h2>
+        <p>页面中的搜索在浏览器内匹配本站公开文章和项目。只读搜索接口也只返回这些公开内容。</p>
+        <h2>外部链接</h2>
+        <p>
+          GitHub、项目演示及邮件链接会转到相应服务。托管服务商可能按其政策处理正常请求日志；第三方网站有独立的隐私政策。
+        </p>
+        <h2>素材与角色</h2>
+        <p>
+          Q 版人物用 SVG
+          绘制。鼠标位置只用于控制人物的视线，本站不保存这些数据。项目界面图来自站主公开项目仓库，可能展示历史版本。HenuBCI
+          图示是功能示意，不包含真实成员资料。
+        </p>
+        <h2>联系</h2>
+        <p>
+          关于网站内容与素材，请联系 <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>。
+        </p>
+      </div>
+    </main>
+  );
+}

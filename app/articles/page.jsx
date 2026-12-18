@@ -1,4 +1,44 @@
 import { articles } from "../_data/articles";
-import { Icon } from "../_components/Icon";
-export const metadata={title:"笔记",description:"从公开项目出发，记录 AI、工具设计与学习实验中的思考。",alternates:{canonical:"/articles"}};
-export default function Articles(){return <main id="main-content" className="page-shell inner-page writing-page"><header className="page-title"><span className="section-icon"><Icon name="book" size={28}/></span><h1>把零散的发现，<br/>慢慢连起来。</h1><p>项目里的思考，学习中的拆解。每篇笔记都保留可以继续追溯的出处。</p></header><div className="writing-list">{articles.filter(a=>!a.archived).map(a=><a className="note-row" key={a.slug} href={`/articles/${a.slug}`}><div><span className="small-label">{a.category} / {a.readingTime}</span><h2>{a.title}</h2><p>{a.description}</p><div className="tags">{a.tags.map(t=><span key={t}>{t}</span>)}</div></div><Icon name="diagonal"/></a>)}</div><details className="archive"><summary>早期笔记归档</summary><p>保留原有地址，方便继续查阅。</p>{articles.filter(a=>a.archived).map(a=><a href={`/articles/${a.slug}`} key={a.slug}>{a.title}<Icon name="diagonal" size={16}/></a>)}</details></main>;}
+import { projects } from "../_data/site-data";
+import { Archive } from "../_components/Archive";
+import { ProjectVisual } from "../_components/ProjectVisual";
+import { ArticleMeta } from "../_components/ArticleMeta";
+import { Bell } from "@phosphor-icons/react/ssr";
+export const metadata = {
+  title: "文章",
+  description: "Zhuo 的技术笔记和项目记录。",
+  alternates: { canonical: "/articles" },
+};
+export default function Articles() {
+  return (
+    <main id="main-content" className="page-shell blog">
+      <h1 className="sr-only">文章</h1>
+      <div className="notice">
+        <Bell weight="bold" />
+        <span>小屋更新啦！给 7 篇笔记补了例子，欢迎来读。</span>
+      </div>
+      <div className="posts">
+        {articles
+          .filter((a) => !a.archived)
+          .map((a) => {
+            const source = projects.find((p) => a.evidence?.includes(p.href));
+            return (
+              <a key={a.slug} className="entry" href={"/articles/" + a.slug}>
+                <div>
+                  <h2>{a.title}</h2>
+                  <ArticleMeta article={a} />
+                  <p>{a.excerpt || a.description}</p>
+                </div>
+                {source && (
+                  <div className="thumbnail">
+                    <ProjectVisual project={source} />
+                  </div>
+                )}
+              </a>
+            );
+          })}
+        <Archive base="/articles" items={articles} title="早期笔记" />
+      </div>
+    </main>
+  );
+}

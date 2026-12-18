@@ -1,4 +1,3 @@
-
 import { articles } from "../_data/articles";
 import { projects } from "../_data/site-data";
 
@@ -15,7 +14,9 @@ const MAX_TAG_MATCHES = 2;
 const MAX_RESULTS = 3;
 
 function normalizeUrl(value) {
-  return String(value || "").trim().replace(/\/+$/, "");
+  return String(value || "")
+    .trim()
+    .replace(/\/+$/, "");
 }
 
 // 按路径分段比较，避免 "repo" 与 "repoX" 这种裸字符串前缀误判。
@@ -56,7 +57,9 @@ function scorePair(article, project) {
       }
     }
   }
-  const sharedTags = (article.tags || []).filter((tag) => (project.tags || []).includes(tag)).length;
+  const sharedTags = (article.tags || []).filter((tag) =>
+    (project.tags || []).includes(tag)
+  ).length;
   score += Math.min(sharedTags, MAX_TAG_MATCHES) * TAG_MATCH;
   if (article.category && article.category === project.category) score += CATEGORY_MATCH;
   return { score, evidenceMatches, sharedTags };
@@ -75,11 +78,13 @@ export function RelatedLinks({ current, kind }) {
   const related =
     kind === "article"
       ? projects
+          .filter((p) => !p.archived || current.archived)
           .map((project) => ({ ...scorePair(current, project), item: project, kind: "project" }))
           .filter((candidate) => candidate.score > 0)
           .sort(compareCandidates)
           .slice(0, MAX_RESULTS)
       : articles
+          .filter((a) => !a.archived || current.archived)
           .map((article) => ({ ...scorePair(article, current), item: article, kind: "article" }))
           .filter((candidate) => candidate.score > 0)
           .sort(compareCandidates)

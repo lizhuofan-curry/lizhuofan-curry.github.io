@@ -1,6 +1,6 @@
 # Zhuo 的个人空间
 
-中文个人作品集，Next.js 16 + React 19 + MDX。包含奶龙互动、深浅模式、全站搜索及原生页面过渡。
+中文个人作品集，Next.js 16 + React 19 + MDX。导航分为“我、文章、小项目们”，原 /about 永久跳转到首页。首页采用 Q 版人物名片，支持指针跟随、点击问候、随机阅读、四套配色、深浅模式、全站搜索及原生页面过渡。按 ⌘K 或 Ctrl+K 搜索。
 
 ## 本地运行
 
@@ -23,7 +23,7 @@ NEXT_TELEMETRY_DISABLED=1 npm run start
 - 笔记正文：`app/articles/_content/*.mdx`。
 - 联系方式及规范域名：`app/_data/site.js`。
 - 图片：`public/images/`；来源见 `ASSET-CREDITS.md`。
-- 视觉约定：`DESIGN.md`。
+- 视觉约定见 `DESIGN.md`，首页和头像组件在 `app/_components/HomeCard.jsx` 和 `app/_components/Portrait.jsx`。
 
 旧文章与项目地址保留在归档中。新增笔记需同时添加 MDX 与注册条目；运行 `npm run validate:content` 检查。项目描述以公开仓库为依据，不能将计划写成已实现功能。
 

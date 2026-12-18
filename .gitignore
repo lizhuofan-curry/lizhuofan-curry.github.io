@@ -9,3 +9,5 @@ work/
 *.log
 .env*
 !.env.example
+
+.zhuo-local/

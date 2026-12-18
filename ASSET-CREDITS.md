@@ -68,3 +68,8 @@ Web delivery variants: matching .webp files compressed at 720px maximum edge, qu
 ## Site identity icons · 2026-10-23
 
 app/icon.svg: original geometric Z mark drawn in repository-native SVG, warm white on deep green with a yellow dot; no third-party artwork. app/icon.png and app/apple-icon.png rendered from this SVG at 512px. Previous icons preserved in public/legacy-icons/.
+
+## 2026-12-18 · Q 版人物
+
+- 新首页和站点图标取代了上面的历史头像。Q 版人物参照站主提供的照片，以 SVG 分层绘制，原始照片不随网站发布，源文件为 app/_components/Portrait.jsx。图标和分享卡片衍生自同一图形，没有使用外部头像。
+- 背景和菜单采用本地依赖 @phosphor-icons/react 提供的 Phosphor Icons（MIT，https://github.com/phosphor-icons/react）。原有项目截图沿用上面的来源说明。

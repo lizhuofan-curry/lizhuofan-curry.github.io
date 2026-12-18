@@ -1,6 +1,13 @@
-import Link from "next/link";
+import { ArticleMeta } from "../../_components/ArticleMeta";
+import { Lightbulb } from "@phosphor-icons/react/ssr";
+import { Contents } from "../../_components/Contents";
+import { DocumentLink } from "../../_components/DocumentLink";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { articles } from "../../_data/articles";
-export function generateStaticParams() { return articles.map(({slug})=>({slug})); }
+export function generateStaticParams() {
+  return articles.map(({ slug }) => ({ slug }));
+}
 export const dynamicParams = false;
 import { notFound } from "next/navigation";
 import { articleModules } from "../../_data/articles";
@@ -10,22 +17,74 @@ import { headingId } from "../../../lib/headings";
 import { RelatedLinks } from "../../_components/RelatedLinks";
 
 function headings(markdown = "") {
-  return markdown.split("\n").filter((line) => /^##\s+/.test(line)).map((line) => { const text = line.replace(/^##\s+/, ""); return { id: headingId(text), text }; });
+  return markdown
+    .split("\n")
+    .filter((line) => /^##\s+/.test(line))
+    .map((line) => {
+      const text = line.replace(/^##\s+/, "");
+      return { id: headingId(text), text };
+    });
 }
 
-function formatPublishedAt(value) {
-  if (!value) return null;
-  return new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", dateStyle: "medium", timeStyle: "short", hour12: false }).format(new Date(value));
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const article = await getPublishedArticle(slug);
+  return article
+    ? {
+        title: article.title,
+        description: article.description,
+        alternates: { canonical: `/articles/${slug}` },
+        openGraph: {
+          type: "article",
+          title: article.title,
+          description: article.description,
+        },
+      }
+    : {};
 }
-
-export async function generateMetadata({ params }) { const { slug } = await params; const article = await getPublishedArticle(slug); return article ? { title: article.title, description: article.description, alternates: { canonical: `/articles/${slug}` }, openGraph: { type: "article", title: article.title, description: article.description } } : {}; }
 
 export default async function ArticlePage({ params }) {
   const { slug } = await params;
   const article = await getPublishedArticle(slug);
   if (!article) notFound();
-  const toc = article.toc || headings(article.body);
+  const toc =
+    article.toc ||
+    headings(
+      await readFile(join(process.cwd(), "app/articles/_content", article.slug + ".mdx"), "utf8")
+    );
   let LocalContent = null;
-  if (article.source === "mdx" && articleModules[slug]) LocalContent = (await articleModules[slug]()).default;
-  return <main id="main-content" className="article-page page-shell"><a className="back-link" href="/articles">← 返回笔记</a><div className="article-layout"><article className="reading-card"><header className="article-header"><p>{article.category} / {article.readingTime}{article.publishedAt && <> / <time dateTime={article.publishedAt}>发布于 {formatPublishedAt(article.publishedAt)}</time></>}</p><h1>{article.title}</h1><strong>{article.description}</strong><div className="large-tags">{article.tags.map((tag) => <span key={tag}>{tag}</span>)}</div></header><div className="prose">{LocalContent ? <LocalContent /> : <MarkdownArticle>{article.body}</MarkdownArticle>}</div><footer className="article-end"><p>理解还会继续更新。</p><a href="/articles">阅读其他笔记</a></footer></article><aside className="toc-card"><strong>文章目录</strong>{toc.length ? <nav>{toc.map((item) => <a href={`#${item.id}`} key={item.id}>{item.text}</a>)}</nav> : <p>这篇文章较短，可以直接阅读。</p>}<a href="/articles">返回笔记索引</a></aside></div><RelatedLinks current={article} kind="article" /></main>;
+  if (article.source === "mdx" && articleModules[slug])
+    LocalContent = (await articleModules[slug]()).default;
+  return (
+    <main id="main-content" className="article-page page-shell">
+      <div className="article-layout">
+        <article className="reading-card">
+          <header className="article-header">
+            <h1>{article.title}</h1>
+            <ArticleMeta article={article} detail />
+            <div className="article-summary">
+              <strong>
+                <Lightbulb weight="bold" aria-hidden="true" />
+                AI 文章摘要
+              </strong>
+              <p>{article.summary || article.description}</p>
+            </div>
+          </header>
+          <div className="prose" id="article-body" tabIndex={-1}>
+            {LocalContent ? <LocalContent /> : <MarkdownArticle>{article.body}</MarkdownArticle>}
+          </div>
+          <div className="large-tags">
+            {article.tags.map((tag) => (
+              <span key={tag}>{tag}</span>
+            ))}
+          </div>
+          <footer className="article-end">
+            <DocumentLink href="/articles">阅读其他文章</DocumentLink>
+          </footer>
+          <RelatedLinks current={article} kind="article" />
+        </article>
+        <Contents toc={toc} />
+      </div>
+    </main>
+  );
 }

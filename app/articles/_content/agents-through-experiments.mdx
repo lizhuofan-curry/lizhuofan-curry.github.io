@@ -12,11 +12,50 @@ Agent 的概念容易变成一串名词：模型、工具、规划、记忆。�
 
 学习实现可以把中间状态显式留下来。看到一次工具选择和结果回传，比只看最终回答更能解释程序发生了什么。
 
+## 用一个查书工具走完一轮
+
+先把模型和网络拿掉。假设问题是“编号 B02 的书在哪一层？”，我们手写模型可能交给程序的工具名和参数。下面是独立的 Python 小例子，书目和位置都是虚构的。
+
+```python
+catalog = {"B01": 2, "B02": 4}
+
+def find_book(book_id):
+    if book_id not in catalog:
+        return {"status": "not_found"}
+    return {"status": "ok", "floor": catalog[book_id]}
+
+tools = {"find_book": find_book}
+
+def dispatch(name, arguments):
+    if name not in tools:
+        return {"status": "unknown_tool"}
+    if not isinstance(arguments, dict) or set(arguments) != {"book_id"}:
+        return {"status": "invalid_arguments"}
+    if not isinstance(arguments["book_id"], str):
+        return {"status": "invalid_arguments"}
+    return tools[name](**arguments)
+
+assert dispatch("find_book", {"book_id": "B02"}) == {"status": "ok", "floor": 4}
+assert dispatch("find_book", {"book_id": "B99"})["status"] == "not_found"
+assert dispatch("find_book", {"id": "B02"})["status"] == "invalid_arguments"
+assert dispatch("lookup", {"book_id": "B02"})["status"] == "unknown_tool"
+```
+
+第一条请求里，楼层来自工具返回的 `floor`。如果只把问题和工具名给模型，却忘了把返回值放回消息列表，它就没有拿到“四楼”这条证据。即使碰巧说对，也很难判断链路有没有接通。
+
+接着看两条容易混淆的失败记录。查 B99 时，函数已经执行，书目里找不到这本书。把参数名换成 `id` 时，程序还没查书就退回来了。前者可以让读者核对书号，后者应该修正调用格式。要是统一回复“没找到这本书”，就把程序自己的错误推给了读者。
+
 ## 演示数量不等于完成程度
 
 仓库包含多个阶段性演示，但历史演示未必都适配最新接口。Reflection 当前只有一轮，Plan-and-Solve 尚不支持动态重规划；Function Calling 的完整网络模型流程和异常分支仍需要继续验证。
 
 把这些限制写出来，是学习记录的一部分。能够运行一个理想路径，不等于已经覆盖真实使用中的错误、超时与不符合预期的返回值。
+
+### 接回模型时，先核对哪几步
+
+保留这四条固定输入，再接入模型。对每次调用记下请求编号、工具名、参数名、返回状态和最后回答引用的字段。第一次只看工具选择是否正确，第二次检查参数有没有按约定传入，第三次才核对最终回答。
+
+还可以让查书函数故意返回一个不同楼层，观察答案会不会随返回值变化。若楼层始终停留在“四楼”，优先检查历史消息是否混进了旧结果，以及本轮返回值是否关联到了正确的请求编号。
 
 ## 留下能回头检查的记录
 

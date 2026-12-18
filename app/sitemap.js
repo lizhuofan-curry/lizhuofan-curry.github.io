@@ -8,7 +8,6 @@ export default async function sitemap() {
     "",
     "/articles",
     "/projects",
-    "/about",
     "/privacy",
     ...articles.map(({ slug }) => `/articles/${slug}`),
     ...projects.map(({ slug }) => `/projects/${slug}`),

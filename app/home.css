@@ -1,0 +1,273 @@
+.home {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 84px 14px;
+}
+.calling-card {
+  width: min(400px, 100%);
+  min-width: 0;
+  background: var(--surface);
+  border-radius: 32px;
+  box-shadow: var(--shadow);
+  text-align: center;
+  padding: 16px 0 37px;
+  position: relative;
+  transition: background-color 0.4s;
+}
+.home .menu {
+  margin-bottom: 14px;
+}
+.portrait {
+  position: relative;
+  display: block;
+  width: min(201px, 66%);
+  margin: 0 auto 27px;
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+.portrait > svg {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  transition: transform 0.42s var(--ease);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .portrait:hover > svg {
+    transform: rotate(3deg) scale(1.035);
+  }
+}
+.gaze {
+  transform: translate(var(--look, 0), var(--lift, 0));
+  transition: transform 0.095s linear;
+}
+.blink,
+.twinkle,
+.nod {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.blink {
+  animation: blink 5.2s infinite;
+}
+.twinkle {
+  animation: shine 2.5s ease-in-out infinite alternate;
+}
+.nod {
+  animation: nod 0.54s var(--ease);
+}
+.hello {
+  position: absolute;
+  background: var(--surface);
+  color: var(--accent);
+  border: 2px solid var(--rim);
+  font-weight: 600;
+  box-shadow: var(--shadow);
+  right: -10%;
+  top: -4%;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 5px 12px;
+  border-radius: 17px 17px 17px 2px;
+  font-size: 14px;
+  animation: pop 0.32s var(--ease);
+}
+@media (max-width: 480px), (max-height: 680px) {
+  .home {
+    padding: 72px 14px;
+    min-height: 100svh;
+  }
+  .calling-card {
+    padding: 15px 0 38px;
+  }
+  .portrait {
+    width: min(204px, 65%);
+    margin-bottom: 12px;
+  }
+  .home .menu {
+    margin-bottom: 17px;
+  }
+  .calling-card p {
+    margin-bottom: 30px;
+    font-size: 15px;
+  }
+}
+@keyframes nod {
+  0%,
+  100% {
+    transform: none;
+  }
+  35% {
+    transform: translateY(6px) rotate(4deg);
+  }
+  65% {
+    transform: translateY(-6px) rotate(-4deg);
+  }
+}
+@keyframes blink {
+  0%,
+  88%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  90%,
+  91% {
+    transform: scaleY(0.07);
+  }
+}
+@keyframes shine {
+  to {
+    opacity: 0.56;
+    transform: translateY(-5px);
+  }
+}
+@media (max-width: 360px) {
+  .home .actions {
+    gap: 6px;
+  }
+}
+.turn {
+  transform-origin: 120px 134px;
+  transform: rotate(var(--turn, 0deg));
+  transition: transform 0.32s var(--ease);
+}
+.identity {
+  color: var(--accent);
+}
+.identity h1,
+.identity strong {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+}
+.identity a {
+  color: var(--soft);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.identity a:hover {
+  text-decoration: underline;
+}
+.identity p {
+  color: var(--soft);
+  margin: 12px 0 50px;
+  font-size: 16px;
+}
+.calling-card .actions {
+  gap: 12px;
+}
+.calling-card .tool {
+  width: 38px;
+  height: 38px;
+  font-size: 21px;
+}
+.clock {
+  position: absolute;
+  right: 14px;
+  top: 90px;
+  z-index: 2;
+}
+.clock button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.clock button span {
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font-size: 16px;
+  border-radius: 50%;
+  transition: box-shadow 0.28s;
+}
+.clock button:is(:focus-visible, :hover, [aria-expanded="true"]) span {
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 5px var(--wash);
+}
+.clock-info {
+  position: absolute;
+  right: 5px;
+  top: 42px;
+  white-space: nowrap;
+  background: var(--surface);
+  border: 1px solid var(--wash);
+  border-radius: 14px;
+  box-shadow: 0 6px 16px #43598613;
+  padding: 9px 10px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--accent);
+  animation: pop 0.26s var(--ease);
+}
+.clock-info > * {
+  display: block;
+}
+.clock-info b {
+  font-family: var(--font-geist-mono), monospace;
+}
+.clock-info hr {
+  border: 0;
+  border-top: 2px solid var(--wash);
+  margin: 7px 0;
+}
+body:has(.home) {
+  position: relative;
+}
+body:has(.home) .footer {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+@media (max-height: 700px), (max-width: 480px) {
+  .identity p {
+    margin-bottom: 30px;
+  }
+  .calling-card .actions {
+    gap: clamp(7px, 2.8vw, 12px);
+  }
+  body:has(.home) .footer {
+    padding-bottom: 10px;
+  }
+}
+
+.smiling-eyes,
+.clock:has(.clock-info) + .portrait :is(.blink, .hello) {
+  display: none;
+}
+.clock:has(.clock-info) + .portrait .smiling-eyes {
+  display: inline;
+}
+.clock:has(.clock-info) + .portrait .twinkle {
+  scale: 1.12;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .twinkle {
+    transition: scale 0.32s var(--ease);
+  }
+  .clock:has(.clock-info) + .portrait > svg {
+    transform: translateX(-9px) rotate(-4deg);
+  }
+}
+@media (max-width: 395px) {
+  .clock {
+    right: 5px;
+  }
+  .clock-info {
+    top: -2px;
+    right: 44px;
+    font-size: 11px;
+    padding: 5px 8px;
+  }
+  .clock-info hr {
+    margin: 3px 0;
+  }
+}
