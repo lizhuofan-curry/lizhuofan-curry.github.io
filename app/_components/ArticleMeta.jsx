@@ -4,7 +4,7 @@ import { Numbers } from "./Community";
 export function ArticleMeta({ article, detail = false }) {
   return (
     <div className="meta">
-      <time dateTime={article.recordedAt} title="仓库收录日期">
+      <time dateTime={article.recordedAt} title="首次收录日期">
         <span className="sr-only">收录于</span>
         {detail && <CalendarBlank aria-hidden="true" weight="bold" />}
         {article.recordedAt}

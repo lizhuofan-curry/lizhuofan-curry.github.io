@@ -403,7 +403,7 @@
 .writer-actions,.format-tools {flex-wrap:wrap}
 .format-tools button {font-size:14px;padding:6px 9px;border-radius:10px;background:var(--wash)}
 .format-tools small {margin-left:auto}
-.writer-actions { position:sticky;bottom:10px;z-index:2;gap:14px;padding:14px 22px;box-shadow:0 4px 25px #17285720}
+.writer-actions { gap:14px;padding:14px 22px;box-shadow:0 4px 25px #17285720}
 .writer-actions [role=status] {margin:0 0 0 auto!important;}
 .writer .button {padding:10px 16px}
 .writer [role=alert] {position:sticky;bottom:100px;z-index:3;}
