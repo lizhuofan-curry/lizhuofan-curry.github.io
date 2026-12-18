@@ -727,3 +727,23 @@ body:has(.home) .footer {
     margin-block: 4px 6px;
   }
 }
+
+.counts {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.archive .counts {
+  margin-left: auto;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.archive .counts svg { width: 1.1em; height: 1.1em; }
+@media (max-width: 640px) {
+  .blog .archive a { flex-wrap: wrap; gap: 5px; }
+  .blog .archive .counts { order: 3; width: 100%; font-size: 13px; }
+  .blog .archive a > span:first-child { max-width: calc(100% - 26px); }
+  .entry .meta .counts { flex-basis: 100%; }
+}

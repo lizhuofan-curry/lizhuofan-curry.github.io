@@ -5,11 +5,7 @@ import { Contents } from "../../_components/Contents";
 import { DocumentLink } from "../../_components/DocumentLink";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { articles } from "../../_data/articles";
-export function generateStaticParams() {
-  return articles.map(({ slug }) => ({ slug }));
-}
-export const dynamicParams = false;
+export const dynamic = "force-dynamic";
 import { notFound } from "next/navigation";
 import { articleModules } from "../../_data/articles";
 import { getPublishedArticle } from "../../../lib/content";
@@ -19,6 +15,7 @@ import { RelatedLinks } from "../../_components/RelatedLinks";
 
 function headings(markdown = "") {
   return markdown
+    .replace(/^`{3}[^\n]*\n[\s\S]*?^`{3}\s*$/gm, "")
     .split("\n")
     .filter((line) => /^##\s+/.test(line))
     .map((line) => {
@@ -51,10 +48,11 @@ export default async function ArticlePage({ params }) {
   const toc =
     article.toc ||
     headings(
-      await readFile(
-        join(process.cwd(), "app/articles/_content", article.slug + ".mdx"),
-        "utf8",
-      ),
+      article.body ??
+        (await readFile(
+          join(process.cwd(), "app/articles/_content", article.slug + ".mdx"),
+          "utf8"
+        ))
     );
   let LocalContent = null;
   if (article.source === "mdx" && articleModules[slug])
@@ -70,17 +68,13 @@ export default async function ArticlePage({ params }) {
               <div className="article-summary">
                 <strong>
                   <Lightbulb weight="bold" aria-hidden="true" />
-                  AI 文章摘要
+                  {article.source === "mdx" ? "AI 文章摘要" : "文章摘要"}
                 </strong>
                 <p>{article.summary || article.description}</p>
               </div>
             </header>
             <div className="prose" id="article-body" tabIndex={-1}>
-              {LocalContent ? (
-                <LocalContent />
-              ) : (
-                <MarkdownArticle>{article.body}</MarkdownArticle>
-              )}
+              {LocalContent ? <LocalContent /> : <MarkdownArticle>{article.body}</MarkdownArticle>}
             </div>
             <div className="large-tags">
               {article.tags.map((tag) => (
@@ -93,7 +87,7 @@ export default async function ArticlePage({ params }) {
           </footer>
           <RelatedLinks current={article} kind="article" />
         </article>
-        <Contents toc={toc} />
+        {toc.length > 0 && <Contents toc={toc} />}
       </div>
     </main>
   );

@@ -15,21 +15,25 @@ export function Search() {
     triggerRef = useRef(null),
     previousFocus = useRef(null);
   const [query, setQuery] = useState("");
+  const [index,setIndex]=useState(searchItems);
   const normalized = query.trim().toLocaleLowerCase();
   const results = normalized
-    ? searchItems.filter((item) =>
+    ? index.filter((item) =>
         [item.title, item.description, ...item.tags, ...item.keywords]
           .join(" ")
           .toLocaleLowerCase()
           .includes(normalized),
       )
-    : searchItems.filter((item) => !item.archived);
+    : index.filter((item) => !item.archived);
   function open() {
     previousFocus.current =
       document.activeElement === document.body
         ? triggerRef.current
         : document.activeElement;
     dialogRef.current?.showModal();
+    fetch("/api/search?index=1",{cache:"no-store"}).then(res=>res.json()).then(result=>{
+      if(Array.isArray(result.items))setIndex([...result.items,...searchItems.filter(item=>item.type!=="文章")]);
+    }).catch(()=>{});
     document.body.style.overflow = "hidden";
     inputRef.current?.focus();
   }

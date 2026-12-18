@@ -26,9 +26,9 @@ export function ArticleStats({ children }) {
     async function refresh() {
       try {
         const data = await request(endpoint);
-        if (active) setTotals(data.totals);
+        if (active) setTotals(data.totals ?? {});
       } catch {
-        if (active) setTotals(null);
+        if (active) setTotals({});
       }
     }
     refresh();
@@ -44,20 +44,28 @@ export function ArticleStats({ children }) {
 }
 
 export function Numbers({ slug, detail }) {
-  const stats = useContext(Stats)?.[slug];
-  if (!stats || !(stats.views || stats.comments)) return null;
-  const Count = detail ? "a" : "span";
+  const totals = useContext(Stats);
+  const stats = totals?.[slug];
+  if (totals && (!Number.isSafeInteger(stats?.views) || !Number.isSafeInteger(stats?.comments))) {
+    return (
+      <span className="counts" role="status">
+        统计暂不可用
+      </span>
+    );
+  }
+  const Count = detail && stats ? "a" : "span";
   return (
     <span className="counts">
       <span title="阅读次数">
         <Eye weight="bold" aria-hidden="true" />
-        <span className="sr-only">阅读次数</span>
-        {stats.views}
+        阅读 {stats?.views ?? "…"}
       </span>
-      <Count href={detail ? "#comments" : undefined} title={detail ? "查看评论或留言" : "公开评论"}>
+      <Count
+        href={detail && stats ? "#comments" : undefined}
+        title={detail ? "查看评论或留言" : "公开评论"}
+      >
         <Chats weight="bold" aria-hidden="true" />
-        <span className="sr-only">公开评论</span>
-        {stats.comments}
+        评论 {stats?.comments ?? "…"}
       </Count>
     </span>
   );
@@ -90,7 +98,11 @@ export function Discussion({ slug, children }) {
     async function start() {
       try {
         const result = await request(url);
-        if (!active || !result.enabled) return;
+        if (!active) return;
+        if (!result.enabled) {
+          setUnavailable(true);
+          return;
+        }
         setData(result);
         schedule();
         document.addEventListener("visibilitychange", schedule);
@@ -144,7 +156,7 @@ export function Discussion({ slug, children }) {
     }
   }
   return (
-    <Stats.Provider value={data ? { [slug]: data } : null}>
+    <Stats.Provider value={data ? { [slug]: data } : unavailable ? {} : null}>
       {children}
       {unavailable && <p role="status">评论暂时无法加载，请稍后刷新。</p>}
       {data && (

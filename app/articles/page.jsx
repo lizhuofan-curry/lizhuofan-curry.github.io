@@ -1,4 +1,5 @@
-import { articles } from "../_data/articles";
+import { getPublishedArticles } from "../../lib/content";
+export const dynamic = "force-dynamic";
 import { projects } from "../_data/site-data";
 import { Archive } from "../_components/Archive";
 import { ProjectVisual } from "../_components/ProjectVisual";
@@ -10,13 +11,14 @@ export const metadata = {
   description: "Zhuo 的技术笔记和项目记录。",
   alternates: { canonical: "/articles" },
 };
-export default function Articles() {
+export default async function Articles() {
+  const articles = await getPublishedArticles();
   return (
     <main id="main-content" className="page-shell blog">
       <h1 className="sr-only">文章</h1>
       <div className="notice">
         <Bell weight="bold" />
-        <span>小屋更新啦！给 7 篇笔记补了例子，欢迎来读。</span>
+        <span>这里有 {articles.length} 篇笔记，欢迎来读。</span>
       </div>
       <ArticleStats>
         <div className="posts">

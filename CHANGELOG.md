@@ -1,3 +1,17 @@
+# 2026-12-18 · 正式站连接复测
+
+- 新加坡区域请求连续在建立连接时超时，直连源站正常。切换函数到东京，增加仅在尚未建立连接时的单次重试。涉及 vercel.json 和 lib/site-api.js。
+
+# 2026-12-18 · 后台写作
+
+- 增加 Markdown 编辑、独立草稿、预览、发布、撤回新文章和并发冲突保护。动态加载文章列表、正文、搜索和站点地图，保留七篇原文的本地回退。文章内容纳入 SQLite 备份。
+- 改动涉及 app/admin、app/articles、app/_components、app/api/search、app/sitemap.js、lib/content.js、lib/site-api.js 和阿里云 service.mjs、editor.mjs。修复复用 HTTPS 连接时重复附加事件监听的问题。
+
+# 2026-12-18 · 文章互动数据和备份
+
+- 列表、早期笔记和正文同时显示阅读数和公开评论数，区分零值与请求失败。管理页按文章并列显示两列实际数据。涉及 Community.jsx、Archive.jsx、collection.css、admin/Console.jsx 和 admin.css。
+- 正式库已启用每日在线备份，保留最近 30 个成功日期，恢复和完整性测试通过。
+
 # 2026-12-18 · 连接超时排查
 
 - 首次上线后远端请求超时，调整函数区域并区分连接、握手和响应超时，不返回上游错误正文。涉及 vercel.json、lib/site-api.js。

@@ -1,3 +1,4 @@
+import { Numbers } from "./Community";
 import { Icon } from "./Icon";
 export function Archive({ items, base, title }) {
   const entries = items.filter((item) => item.archived);
@@ -9,7 +10,8 @@ export function Archive({ items, base, title }) {
       </summary>
       {entries.map(({ slug, title }) => (
         <a key={slug} href={base + "/" + slug}>
-          {title}
+          <span>{title}</span>
+          {base === "/articles" && <Numbers slug={slug} />}
           <Icon name="diagonal" size={18} />
         </a>
       ))}

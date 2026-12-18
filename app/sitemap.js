@@ -1,3 +1,4 @@
+export const dynamic="force-dynamic";
 import { getPublishedArticles } from "../lib/content";
 import { siteConfig } from "./_data/site";
 import { projects } from "./_data/site-data";

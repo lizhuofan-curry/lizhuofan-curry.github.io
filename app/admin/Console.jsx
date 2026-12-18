@@ -13,6 +13,7 @@ import {
   ArrowCounterClockwise,
   House,
 } from "@phosphor-icons/react";
+import Writer from "./Writer";
 import { DocumentLink } from "../_components/DocumentLink";
 import { ThemeToggle } from "../_components/ThemeToggle";
 const labels = { pending: "待审核", approved: "已公开", rejected: "已隐藏" };
@@ -34,22 +35,19 @@ async function api(params = {}, payload) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         }
-      : { cache: "no-store" },
+      : { cache: "no-store" }
   );
   const result = await res.json();
-  if (!res.ok)
-    throw Object.assign(new Error(result.error), { status: res.status });
+  if (!res.ok) throw Object.assign(new Error(result.error), { status: res.status });
   return result;
 }
 
 function Trend({ data, range, setRange }) {
   const [show, setShow] = useState(null);
   const days = data.days.slice(-range);
-  const posts = data.posts.filter(
-    (post) => !data.slug || data.slug === post.slug,
-  );
+  const posts = data.posts.filter((post) => !data.slug || data.slug === post.slug);
   const history = days.map((day, i) =>
-    day < data.first ? null : sum(posts.map((p) => p.history.at(i - range))),
+    day < data.first ? null : sum(posts.map((p) => p.history.at(i - range)))
   );
   const peak = Math.max(1, ...history);
   const active = days.includes(show) ? days.indexOf(show) : range - 1;
@@ -66,11 +64,7 @@ function Trend({ data, range, setRange }) {
         </h2>
         <div className="switches">
           {[7, 30].map((n) => (
-            <button
-              key={n}
-              aria-pressed={range === n}
-              onClick={() => setRange(n)}
-            >
+            <button key={n} aria-pressed={range === n} onClick={() => setRange(n)}>
               近 {n} 天
             </button>
           ))}
@@ -82,11 +76,7 @@ function Trend({ data, range, setRange }) {
         </span>
         <span>{status(active)}</span>
       </div>
-      <div
-        className="plot"
-        onMouseLeave={() => setShow(null)}
-        onBlur={() => setShow(null)}
-      >
+      <div className="plot" onMouseLeave={() => setShow(null)} onBlur={() => setShow(null)}>
         {days.map((day, i) => (
           <button
             key={day}
@@ -97,15 +87,9 @@ function Trend({ data, range, setRange }) {
             onMouseEnter={() => setShow(day)}
             onFocus={() => setShow(day)}
           >
-            <i
-              style={{ height: Math.max(3, (history[i] / peak) * 96) + "%" }}
-            />
+            <i style={{ height: Math.max(3, (history[i] / peak) * 96) + "%" }} />
             <small>
-              {range === 7
-                ? day.slice(5).replace("-", "/")
-                : i % 7 === 0
-                  ? day.slice(-2)
-                  : ""}
+              {range === 7 ? day.slice(5).replace("-", "/") : i % 7 === 0 ? day.slice(-2) : ""}
             </small>
           </button>
         ))}
@@ -126,9 +110,14 @@ function Overview({ data, select }) {
         <div className="panel-head">
           <h2>
             <Eye />
-            文章阅读
+            文章统计
           </h2>
-          <small>累计次数</small>
+          <small>按累计阅读排序</small>
+        </div>
+        <div className="rank-labels">
+          <span>文章</span>
+          <span>阅读</span>
+          <span>公开评论</span>
         </div>
         {sorted.map((post) => (
           <button
@@ -137,7 +126,14 @@ function Overview({ data, select }) {
             aria-pressed={post.slug === data.slug}
           >
             <span>{post.title}</span>
-            <b>{post.views}</b>
+            <b title="累计阅读">
+              <span className="sr-only">阅读 </span>
+              {post.views}
+            </b>
+            <b title="公开评论">
+              <span className="sr-only">公开评论 </span>
+              {post.comments}
+            </b>
             <i>
               <span style={{ width: (100 * post.views) / peak + "%" }} />
             </i>
@@ -149,6 +145,7 @@ function Overview({ data, select }) {
 }
 
 export default function Console() {
+  const [writing, setWriting] = useState(false);
   const [signed, setSigned] = useState(null);
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -245,6 +242,16 @@ export default function Console() {
         <DocumentLink href="/">返回小屋</DocumentLink>
       </div>
     );
+  if (writing)
+    return (
+      <Writer
+        api={api}
+        onClose={() => {
+          setWriting(false);
+          load({ status: "pending", slug: "", page: 1 });
+        }}
+      />
+    );
   const selected = data.posts.filter((p) => !data.slug || p.slug === data.slug);
   const select = (slug) => {
     if (!busy) load({ ...query, page: 1, slug });
@@ -253,7 +260,7 @@ export default function Console() {
     load(
       query,
       { action: "review", id: item.id, from: item.status, to },
-      to === "approved" ? "评论已公开。" : "评论已隐藏，可在「已隐藏」中恢复。",
+      to === "approved" ? "评论已公开。" : "评论已隐藏，可在「已隐藏」中恢复。"
     );
   return (
     <>
@@ -275,16 +282,16 @@ export default function Console() {
             <ArrowClockwise />
           </button>
           <ThemeToggle />
-          <button
-            disabled={busy}
-            onClick={() => load(query, { action: "logout" })}
-          >
+          <button disabled={busy} onClick={() => load(query, { action: "logout" })}>
             <SignOut />
             退出
           </button>
         </div>
       </header>
       <div className="admin-filter">
+        <button className="button primary" onClick={() => setWriting(true)}>
+          文章管理
+        </button>
         <select
           aria-label="筛选文章"
           disabled={busy}
@@ -353,13 +360,8 @@ export default function Console() {
                 <bdi>{item.nickname}</bdi>
               </strong>
               <small>{fmt.format(item.created)}</small>
-              <a
-                href={"/articles/" + item.slug}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {data.posts.find((p) => p.slug === item.slug)?.title ||
-                  item.slug}{" "}
+              <a href={"/articles/" + item.slug} target="_blank" rel="noreferrer">
+                {data.posts.find((p) => p.slug === item.slug)?.title || item.slug}{" "}
                 <ArrowSquareOut />
               </a>
             </div>
