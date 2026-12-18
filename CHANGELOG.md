@@ -1,3 +1,7 @@
+# 2026-12-18 · 服务连接区域
+
+- 东京的主备入口同时出现建连超时，直连阿里云的同版后台通过正式库验收。将 vercel.json 的函数区域调整至美国西部以复测不同线路。
+
 # 2026-12-18 · 接口连接容错
 
 - 区分代理建连失败与已发送的请求。仅在建连失败时，后台与文章互动客户端才切换到同域备用路径，延用原有权限检查、会话路径和审核逻辑。涉及 app/api、app/admin/Console.jsx、app/_components/Community.jsx 和 lib/site-api.js、lib/site-request.js。
