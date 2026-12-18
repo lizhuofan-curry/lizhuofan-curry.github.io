@@ -144,7 +144,7 @@ export function Search() {
 
 export function SiteHeader() {
   const pathname = usePathname();
-  if (pathname === "/") return null;
+  if (pathname === "/" || pathname === "/admin") return null;
   return (
     <header
       className={

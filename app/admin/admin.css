@@ -1,0 +1,361 @@
+.admin {
+  width: min(1040px, calc(100% - 32px));
+  margin: 32px auto;
+  color: var(--ink);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.admin-panel {
+  border-radius: 24px;
+  background: var(--surface);
+  padding: 24px;
+  min-width: 0;
+  box-shadow: var(--shadow);
+}
+.admin .gate {
+  width: min(380px, 100%);
+  margin: clamp(48px, 16vh, 180px) auto;
+  padding: 34px;
+  text-align: center;
+}
+.gate-avatar {
+  display: block;
+  width: 94px;
+  height: 94px;
+  margin: 0 auto 14px;
+  background: url(/icon.png) center/contain no-repeat;
+}
+.gate form {
+  display: grid;
+  gap: 18px;
+  margin: 22px 0;
+}
+.gate label {
+  text-align: left;
+  font-size: 14px;
+}
+.gate input,
+.admin select {
+  border: 1px solid var(--rim);
+  background: var(--surface);
+  padding: 10px 14px;
+  border-radius: 14px;
+  font: inherit;
+  color: var(--ink);
+  width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+}
+.gate input {
+  font-size: 16px;
+}
+.admin h1,
+.admin h2,
+.admin a,
+.admin [role="status"] {
+  color: var(--accent);
+}
+.admin h1 {
+  font-size: 26px;
+}
+.admin h2 {
+  font-size: 19px;
+}
+.admin small,
+.admin .metrics span,
+.admin-empty,
+.plot-head {
+  color: var(--muted);
+  font-size: 14px;
+}
+.admin [role="alert"] {
+  color: #bc4745;
+  background: #fff0eb;
+  border-radius: 12px;
+  padding: 10px;
+}
+.admin [role="status"]:not(:empty) {
+  margin: 12px 0;
+}
+.admin button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.admin-head,
+.admin-tools,
+.admin-tools > *:not(.tip),
+.admin-filter,
+.admin-filter a,
+.admin h2,
+.panel-head,
+.switches,
+.plot-head,
+.review > div,
+.review footer,
+.queue-pages {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.admin-head,
+.panel-head,
+.plot-head {
+  justify-content: space-between;
+}
+.admin-head {
+  padding: 18px 24px;
+}
+.admin-tools {
+  gap: 6px;
+}
+.admin-tools > a,
+.admin-tools button {
+  min-width: 38px;
+  height: 38px;
+  justify-content: center;
+  gap: 5px;
+  color: var(--accent);
+  background: var(--wash);
+  border-radius: 14px;
+  padding: 0 10px;
+  font-size: 14px;
+}
+.admin-tools svg {
+  font-size: 19px;
+}
+.admin-tools > *:hover {
+  box-shadow: 0 0 0 2px var(--rim);
+}
+.admin-filter {
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+.admin-filter a {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 10px 14px;
+}
+.admin select {
+  margin: 0;
+  width: auto;
+  max-width: 100%;
+  border-color: transparent;
+}
+.metrics,
+.overview {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.metrics .admin-panel {
+  padding: 18px 22px;
+}
+.metrics b {
+  display: block;
+  font-size: 30px;
+  color: var(--accent);
+  line-height: 1.3;
+}
+.overview {
+  grid-template-columns: 1.25fr 1fr;
+}
+.panel-head {
+  flex-wrap: wrap;
+  min-height: 36px;
+}
+.switches {
+  gap: 3px;
+  background: var(--wash);
+  padding: 4px;
+  border-radius: 15px;
+}
+.switches button {
+  border-radius: 12px;
+  color: var(--soft);
+  font-size: 14px;
+  padding: 5px 12px;
+}
+.switches button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 2px 6px #14386912;
+  font-weight: 650;
+}
+.plot-head {
+  margin: 20px 0 8px;
+}
+.plot {
+  display: flex;
+  height: 170px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--line);
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0 calc(25% - 1px),
+    var(--line) calc(25% - 1px) 25%
+  );
+}
+.plot button {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  position: relative;
+}
+.plot i {
+  width: 64%;
+  max-width: 34px;
+  display: block;
+  background: var(--rim);
+  border-radius: 8px 8px 0 0;
+  transition:
+    height 0.3s,
+    background-color 0.2s;
+}
+.plot [data-active="true"] i {
+  background: var(--accent);
+}
+.plot [data-missing="true"] i {
+  background: var(--line);
+}
+.admin .plot small {
+  white-space: nowrap;
+  position: absolute;
+  top: 103%;
+  font-size: 12px;
+}
+.rank button {
+  border-radius: 8px;
+  width: 100%;
+  padding: 5px 6px;
+  display: grid;
+  gap: 3px 12px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  font-size: 14px;
+  text-align: left;
+}
+.rank button:hover,
+.rank button[aria-pressed="true"] {
+  background: var(--wash);
+}
+.rank button > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rank i {
+  height: 4px;
+  grid-column: 1/-1;
+  background: var(--wash);
+  border-radius: 6px;
+}
+.rank i span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--button);
+}
+.admin-empty {
+  text-align: center;
+  padding: 28px 0 16px;
+}
+.review {
+  padding: 18px 0 8px;
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.review > div {
+  flex-wrap: wrap;
+}
+.review a {
+  font-size: 14px;
+  margin-left: auto;
+}
+.review a:hover {
+  text-decoration: underline;
+}
+.review p {
+  white-space: pre-wrap;
+  line-height: 1.75;
+  margin: 12px 0;
+}
+.review footer {
+  justify-content: flex-end;
+}
+.review .button {
+  font-size: 14px;
+}
+.hide-review {
+  background: var(--wash);
+}
+.queue-pages {
+  justify-content: center;
+  margin-top: 16px;
+}
+.queue-pages button {
+  padding: 9px;
+  color: var(--accent);
+}
+@media (max-width: 800px) {
+  .overview {
+    grid-template-columns: 1fr;
+  }
+  .admin {
+    margin-top: 14px;
+    width: calc(100% - 24px);
+  }
+  .admin .admin-panel {
+    padding: 16px;
+  }
+  .admin .gate {
+    padding: 24px;
+  }
+  .admin h1 {
+    font-size: 21px;
+  }
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .metrics b {
+    font-size: 25px;
+  }
+  .admin-head {
+    flex-wrap: wrap;
+  }
+  .admin-tools {
+    gap: 4px;
+  }
+  .admin-tools > a,
+  .admin-tools button {
+    padding: 0 7px;
+    min-width: 34px;
+  }
+  .admin small {
+    font-size: 12px;
+  }
+  .admin .plot small {
+    font-size: 11px;
+  }
+  .switches button {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+  .review a {
+    margin-left: 0;
+  }
+}
+@media (max-width: 370px) {
+  .admin .plot small {
+    font-size: 10px;
+  }
+  .switches button {
+    font-size: 12px;
+    padding: 6px 5px;
+  }
+}

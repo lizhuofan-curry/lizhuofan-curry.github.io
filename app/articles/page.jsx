@@ -3,6 +3,7 @@ import { projects } from "../_data/site-data";
 import { Archive } from "../_components/Archive";
 import { ProjectVisual } from "../_components/ProjectVisual";
 import { ArticleMeta } from "../_components/ArticleMeta";
+import { ArticleStats } from "../_components/Community";
 import { Bell } from "@phosphor-icons/react/ssr";
 export const metadata = {
   title: "文章",
@@ -17,28 +18,30 @@ export default function Articles() {
         <Bell weight="bold" />
         <span>小屋更新啦！给 7 篇笔记补了例子，欢迎来读。</span>
       </div>
-      <div className="posts">
-        {articles
-          .filter((a) => !a.archived)
-          .map((a) => {
-            const source = projects.find((p) => a.evidence?.includes(p.href));
-            return (
-              <a key={a.slug} className="entry" href={"/articles/" + a.slug}>
-                <div>
-                  <h2>{a.title}</h2>
-                  <ArticleMeta article={a} />
-                  <p>{a.excerpt || a.description}</p>
-                </div>
-                {source && (
-                  <div className="thumbnail">
-                    <ProjectVisual project={source} />
+      <ArticleStats>
+        <div className="posts">
+          {articles
+            .filter((a) => !a.archived)
+            .map((a) => {
+              const source = projects.find((p) => a.evidence?.includes(p.href));
+              return (
+                <a key={a.slug} className="entry" href={"/articles/" + a.slug}>
+                  <div>
+                    <h2>{a.title}</h2>
+                    <ArticleMeta article={a} />
+                    <p>{a.excerpt || a.description}</p>
                   </div>
-                )}
-              </a>
-            );
-          })}
-        <Archive base="/articles" items={articles} title="早期笔记" />
-      </div>
+                  {source && (
+                    <div className="thumbnail">
+                      <ProjectVisual project={source} />
+                    </div>
+                  )}
+                </a>
+              );
+            })}
+          <Archive base="/articles" items={articles} title="早期笔记" />
+        </div>
+      </ArticleStats>
     </main>
   );
 }

@@ -1,4 +1,5 @@
 import { CalendarBlank, Clock } from "@phosphor-icons/react/ssr";
+import { Numbers } from "./Community";
 
 export function ArticleMeta({ article, detail = false }) {
   return (
@@ -14,6 +15,7 @@ export function ArticleMeta({ article, detail = false }) {
         <Clock weight="bold" aria-hidden="true" />
         {article.readingTime}
       </span>
+      <Numbers slug={article.slug} detail={detail} />
     </div>
   );
 }

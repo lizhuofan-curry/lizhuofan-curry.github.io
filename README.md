@@ -30,3 +30,9 @@ NEXT_TELEMETRY_DISABLED=1 npm run start
 ## 部署
 
 现有 Vercel 项目 `zhuo-blog-preview`，规范域名 `https://www.zhuofan.me`，根域名转向 www。代码仓库 `lizhuofan-curry/lizhuofan-curry.github.io`。仅在完成构建与浏览器验证后部署。
+
+## 互动服务
+
+文章、项目和搜索独立于互动服务。生产服务器通过 ZHUO_LIVE_ORIGIN 访问阿里云的专用接口。只在 Vercel 生产环境设置该机密，禁止放入前端、仓库或日志。凭据缺失时接口会关闭。管理入口 /admin，未登录的访问者只能看到登录表单。
+
+发布新文章时同步更新后端的文章清单。管理口令和数据库单独维护，公开仓库仅包含前端和同源转发代码。

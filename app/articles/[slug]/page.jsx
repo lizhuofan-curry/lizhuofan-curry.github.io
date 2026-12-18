@@ -1,4 +1,5 @@
 import { ArticleMeta } from "../../_components/ArticleMeta";
+import { Discussion } from "../../_components/Community";
 import { Lightbulb } from "@phosphor-icons/react/ssr";
 import { Contents } from "../../_components/Contents";
 import { DocumentLink } from "../../_components/DocumentLink";
@@ -50,7 +51,10 @@ export default async function ArticlePage({ params }) {
   const toc =
     article.toc ||
     headings(
-      await readFile(join(process.cwd(), "app/articles/_content", article.slug + ".mdx"), "utf8")
+      await readFile(
+        join(process.cwd(), "app/articles/_content", article.slug + ".mdx"),
+        "utf8",
+      ),
     );
   let LocalContent = null;
   if (article.source === "mdx" && articleModules[slug])
@@ -59,25 +63,31 @@ export default async function ArticlePage({ params }) {
     <main id="main-content" className="article-page page-shell">
       <div className="article-layout">
         <article className="reading-card">
-          <header className="article-header">
-            <h1>{article.title}</h1>
-            <ArticleMeta article={article} detail />
-            <div className="article-summary">
-              <strong>
-                <Lightbulb weight="bold" aria-hidden="true" />
-                AI 文章摘要
-              </strong>
-              <p>{article.summary || article.description}</p>
+          <Discussion slug={slug}>
+            <header className="article-header">
+              <h1>{article.title}</h1>
+              <ArticleMeta article={article} detail />
+              <div className="article-summary">
+                <strong>
+                  <Lightbulb weight="bold" aria-hidden="true" />
+                  AI 文章摘要
+                </strong>
+                <p>{article.summary || article.description}</p>
+              </div>
+            </header>
+            <div className="prose" id="article-body" tabIndex={-1}>
+              {LocalContent ? (
+                <LocalContent />
+              ) : (
+                <MarkdownArticle>{article.body}</MarkdownArticle>
+              )}
             </div>
-          </header>
-          <div className="prose" id="article-body" tabIndex={-1}>
-            {LocalContent ? <LocalContent /> : <MarkdownArticle>{article.body}</MarkdownArticle>}
-          </div>
-          <div className="large-tags">
-            {article.tags.map((tag) => (
-              <span key={tag}>{tag}</span>
-            ))}
-          </div>
+            <div className="large-tags">
+              {article.tags.map((tag) => (
+                <span key={tag}>{tag}</span>
+              ))}
+            </div>
+          </Discussion>
           <footer className="article-end">
             <DocumentLink href="/articles">阅读其他文章</DocumentLink>
           </footer>
