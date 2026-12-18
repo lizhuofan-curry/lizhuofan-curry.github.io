@@ -1,4 +1,5 @@
 "use client";
+import { siteRequest } from "../../lib/site-request";
 import { useState, useCallback, useEffect, useRef } from "react";
 import {
   ArrowClockwise,
@@ -26,20 +27,8 @@ const fmt = new Intl.DateTimeFormat("zh-CN", {
   hour12: false,
 });
 const sum = (xs) => xs.reduce((a, b) => a + (b ?? 0), 0);
-async function api(params = {}, payload) {
-  const res = await fetch(
-    "/api/admin?" + new URLSearchParams(params),
-    payload
-      ? {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        }
-      : { cache: "no-store" }
-  );
-  const result = await res.json();
-  if (!res.ok) throw Object.assign(new Error(result.error), { status: res.status });
-  return result;
+function api(params = {}, payload) {
+  return siteRequest("/api/admin?" + new URLSearchParams(params), payload);
 }
 
 function Trend({ data, range, setRange }) {

@@ -1,24 +1,9 @@
 "use client";
+import { siteRequest as request } from "../../lib/site-request";
 import { createContext, useContext, useEffect, useState } from "react";
 import { Eye, Chats, PaperPlaneTilt } from "@phosphor-icons/react";
 const Stats = createContext(null);
 const endpoint = "/api/community";
-async function request(url, data) {
-  const response = await fetch(
-    url,
-    data
-      ? {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data),
-        }
-      : { cache: "no-store" }
-  );
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error || "暂时无法连接，请稍后再试。");
-  return result;
-}
-
 export function ArticleStats({ children }) {
   const [totals, setTotals] = useState(null);
   useEffect(() => {

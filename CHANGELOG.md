@@ -1,3 +1,7 @@
+# 2026-12-18 · 接口连接容错
+
+- 区分代理建连失败与已发送的请求。仅在建连失败时，后台与文章互动客户端才切换到同域备用路径，延用原有权限检查、会话路径和审核逻辑。涉及 app/api、app/admin/Console.jsx、app/_components/Community.jsx 和 lib/site-api.js、lib/site-request.js。
+
 # 2026-12-18 · 文章加载和编辑体验
 
 - 正式站读取动态文章时先查本站公开接口，失败时再直连源站。未发布的文章不出现在公开接口中。修正后台发文的日期提示和写作区底部遮挡。涉及 lib/site-api.js、app/_components/ArticleMeta.jsx 和 app/admin/admin.css。
