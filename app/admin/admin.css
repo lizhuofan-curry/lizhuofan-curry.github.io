@@ -472,3 +472,14 @@
 }
 .trend-summary{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;margin:14px 0;padding:13px;border-radius:14px;background:var(--wash);font-size:14px}
 .trend-summary b{color:var(--accent)}
+.mood-panel{display:grid;grid-template-columns:37% minmax(0,1fr);align-items:center;gap:28px}
+.mood-sample{border-radius:22px;text-align:center;padding:28px 16px;background:var(--wash);display:grid;gap:8px;justify-items:center}
+.mood-sample .portrait{width:min(200px,80%);margin:0 auto 10px}
+.mood-sample p{max-width:100%;overflow-wrap:anywhere}
+.mood-panel legend{padding-bottom:14px;font-weight:600}
+.mood-panel form{min-width:0}
+.mood-options{display:flex;gap:8px;flex-wrap:wrap}
+.mood-options button{border:1px solid var(--line);padding:8px 12px;border-radius:14px}
+.mood-options button[aria-pressed=true]{border-color:var(--accent);background:var(--wash)}
+.mood-panel select{background:var(--wash)}
+@media(max-width:700px){.mood-panel{grid-template-columns:minmax(0,1fr);gap:18px}.mood-sample{padding:14px}.mood-sample .portrait{width:148px}}

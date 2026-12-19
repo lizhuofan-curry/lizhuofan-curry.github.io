@@ -35,6 +35,8 @@ export function Backdrop() {
             rotate: turn + "deg",
             width: size + "px",
             animationDelay: -i * 3.7 + "s",
+            animationDuration: 16 + (i % 5) * 2 + "s",
+            animationDirection: i % 2 ? "alternate-reverse" : "alternate",
           }}
         >
           <svg

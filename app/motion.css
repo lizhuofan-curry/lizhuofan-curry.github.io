@@ -21,29 +21,7 @@
     transform: translateX(-36px) scale(0.98);
   }
 }
-@keyframes front {
-  0% {
-    opacity: 1;
-    transform: none;
-  }
-  48%,
-  100% {
-    opacity: 0;
-    transform: perspective(1000px) rotateY(-93deg) rotateZ(-16deg) scale(0.91);
-  }
-}
-@keyframes back {
-  0%,
-  44% {
-    opacity: 0;
-    transform: perspective(1000px) rotateY(89deg) rotateZ(12deg) scale(0.93);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
   }
@@ -75,23 +53,23 @@
     animation: pop 0.48s var(--ease);
   }
   ::view-transition-group(identity) {
-    animation-duration: 0.78s;
+    animation-duration: 0.58s;
     animation-timing-function: cubic-bezier(0.44, 0.04, 0.17, 1);
   }
-  ::view-transition-old(identity),
-  ::view-transition-new(identity) {
-    height: auto;
-    width: 100%;
-    top: 50%;
-    translate: 0 -50%;
-    mix-blend-mode: normal;
+  .home .portrait,.byline .portrait{view-transition-name:portrait}
+  .home .identity,.byline .identity{view-transition-name:signature}
+  .menu .nav-pill{view-transition-name:selection}
+  ::view-transition-group(portrait),::view-transition-group(signature),::view-transition-group(selection){
+    z-index:5;animation-duration:.58s;animation-timing-function:cubic-bezier(.38,.04,.18,1)
   }
-  ::view-transition-old(identity) {
-    animation: front 0.78s cubic-bezier(0.45, 0, 0.2, 1) both;
+  ::view-transition-old(identity),::view-transition-new(identity){
+    height:100%;width:100%;object-fit:cover;object-position:top left;overflow:clip;border-radius:32px;
   }
-  ::view-transition-new(identity) {
-    animation: back 0.78s cubic-bezier(0.45, 0, 0.2, 1) both;
-  }
+  ::view-transition-old(identity),::view-transition-old(signature){animation:fade-in .21s ease-in both reverse}
+  ::view-transition-new(identity),::view-transition-new(signature){animation:fade-in .28s .18s ease-out both}
+  ::view-transition-old(portrait),::view-transition-new(portrait){height:auto;mix-blend-mode:normal}
+  ::view-transition-new(portrait){animation:fade-in .25s .24s both}
+  ::view-transition-old(portrait){animation:fade-in .25s .24s both reverse}
   ::view-transition-old(content) {
     animation: depart 0.2s ease-in both;
   }

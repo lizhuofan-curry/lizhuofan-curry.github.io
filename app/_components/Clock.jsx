@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
+import { usePresence, moods, timeLabel } from "./Presence";
 const format = new Intl.DateTimeFormat("zh-CN", {
   timeZone: "Asia/Shanghai",
   hour: "2-digit",
@@ -8,6 +9,8 @@ const format = new Intl.DateTimeFormat("zh-CN", {
   hour12: false,
 });
 export function Clock() {
+  const presence = usePresence();
+  const [icon, label] = moods[presence?.mode || "idle"];
   const [open, setOpen] = useState(false),
     [time, setTime] = useState("");
   const wrap = useRef(null);
@@ -46,27 +49,38 @@ export function Clock() {
       onBlur={() => setOpen(false)}
     >
       <button
-        aria-label="查看北京时间"
+        aria-label={presence ? "查看状态和北京时间 · " + label : "查看北京时间"}
         aria-expanded={open}
         onClick={(e) => {
           if (open && e.nativeEvent.pointerType !== "mouse") setOpen(false);
           else show();
         }}
       >
-        <span aria-hidden="true">🎧</span>
+        <span aria-hidden="true">{icon}</span>
       </button>
       {open && (
         <div className="clock-info">
-          <strong>Zhuo 的小屋</strong>
-          <span>
-            {Number(time.slice(0, 2)) < 6
-              ? "夜深了，早点休息"
-              : Number(time.slice(0, 2)) < 12
-                ? "早上好！"
-                : Number(time.slice(0, 2)) < 18
-                  ? "下午好！"
-                  : "晚上好！"}
-          </span>
+          {presence ? (
+            <>
+              <strong>Zhuo · {label}</strong>
+              {presence.message && <span className="personal-message">{presence.message}</span>}
+              <small>{timeLabel(presence.updated)} 更新</small>
+            </>
+          ) : (
+            <>
+              {" "}
+              <strong>Zhuo 的小屋</strong>
+              <span>
+                {Number(time.slice(0, 2)) < 6
+                  ? "夜深了，早点休息"
+                  : Number(time.slice(0, 2)) < 12
+                    ? "早上好！"
+                    : Number(time.slice(0, 2)) < 18
+                      ? "下午好！"
+                      : "晚上好！"}
+              </span>
+            </>
+          )}
           <hr />
           北京时间<b>GMT+8 {time}</b>
         </div>

@@ -28,7 +28,11 @@ function Shelf({ name, items }) {
     const distance = el.children[1]?.offsetLeft - el.children[0].offsetLeft || el.clientWidth;
     el.scrollBy({
       left: direction * distance,
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      behavior:
+        document.documentElement.dataset.motion === "off" ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
     });
   }
   if (!items.length) return null;

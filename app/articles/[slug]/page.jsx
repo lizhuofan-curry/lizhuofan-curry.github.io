@@ -1,3 +1,4 @@
+import { Reader } from "../../_components/Reader";
 import Image from "next/image";
 import { ArticleMeta } from "../../_components/ArticleMeta";
 import { Discussion } from "../../_components/Community";
@@ -66,6 +67,7 @@ export default async function ArticlePage({ params }) {
             <header className="article-header">
               <h1>{article.title}</h1>
               <ArticleMeta article={article} detail />
+              <Reader slug={slug} />
               <div className="article-summary">
                 <strong>
                   <Lightbulb weight="bold" aria-hidden="true" />
@@ -98,7 +100,7 @@ export default async function ArticlePage({ params }) {
           </footer>
           <RelatedLinks current={article} kind="article" />
         </article>
-        {toc.length > 0 && <Contents toc={toc} />}
+        <Contents toc={toc} />
       </div>
     </main>
   );

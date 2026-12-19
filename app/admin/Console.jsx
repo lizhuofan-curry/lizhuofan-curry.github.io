@@ -15,6 +15,7 @@ import {
   House,
 } from "@phosphor-icons/react";
 import { Media, Projects } from "./Studio";
+import PresencePanel from "./PresencePanel";
 import Writer from "./Writer";
 import { DocumentLink } from "../_components/DocumentLink";
 import { ThemeToggle } from "../_components/ThemeToggle";
@@ -301,6 +302,7 @@ export default function Console() {
     setWriting(false);
     load({ ...query, slug: "", page: 1 });
   };
+  if (writing === "presence") return <PresencePanel api={api} onClose={closeStudio} />;
   if (writing === "projects") return <Projects api={api} onClose={closeStudio} />;
   if (writing === "media")
     return (
@@ -363,6 +365,9 @@ export default function Console() {
         </button>
         <button className="studio-link" onClick={() => setWriting("media")}>
           图片素材库
+        </button>
+        <button className="studio-link" onClick={() => setWriting("presence")}>
+          我的状态
         </button>
         <select
           aria-label="筛选文章"

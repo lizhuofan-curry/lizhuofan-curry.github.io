@@ -47,10 +47,15 @@ export default async function Articles({ searchParams }) {
         <div className="posts">
           {articles
             .filter((a) => !a.archived || a.pinned)
-            .map((a) => {
+            .map((a, i) => {
               const source = projects.find((p) => a.evidence?.includes(p.href));
               return (
-                <a key={a.slug} className="entry" href={"/articles/" + a.slug}>
+                <a
+                  key={a.slug}
+                  style={{ "--order": Math.min(i, 6) }}
+                  className="entry"
+                  href={"/articles/" + a.slug}
+                >
                   <div>
                     <h2>
                       {a.pinned && <small className="pin">置顶</small>}

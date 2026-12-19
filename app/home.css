@@ -271,3 +271,29 @@ body:has(.home) .footer {
     margin: 3px 0;
   }
 }
+.clock-info .personal-message{white-space:normal;overflow-wrap:anywhere;max-width:min(160px,49vw);min-width:110px;line-height:1.6;margin-block:4px}
+.clock-info small{color:var(--muted);font-size:11px}
+.portrait .blink{animation:none;transition:transform .08s ease}
+.portrait.is-blinking .blink{transform:scaleY(.06)}
+.portrait[data-mode=code] .gaze{translate:0 2px}
+.portrait[data-mode=basket] .twinkle use:last-child,.portrait[data-mode=break] .twinkle use:first-child{display:none}
+.breathing,.beat{transform-origin:120px 202px}
+.tousle{transform-origin:120px 115px}
+@keyframes inhale{50%{transform:translateY(-2.8px) rotate(-.7deg)}}
+@keyframes locks{50%{transform:skewX(1.5deg) translateY(-1px)}}
+@keyframes groove{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(4deg) translateY(3px)}}
+@keyframes doze{50%{transform:rotate(5deg) translateY(5px)}}
+@keyframes toss{0%,100%{translate:0 0}46%{translate:0 -14px}80%{translate:0 1px}}
+@keyframes hum{from{opacity:.5;translate:0 4px}to{opacity:1;translate:4px -9px}}
+@keyframes yawn{0%,100%{transform:scaleY(.2)}45%,70%{transform:scaleY(1)}}
+@media(prefers-reduced-motion:no-preference){
+.breathing{animation:inhale 3.9s ease-in-out infinite}
+.tousle{animation:locks 3.9s ease-in-out -.55s infinite}
+[data-mode=music] .beat{animation:groove 1.2s ease-in-out infinite}
+[data-mode=sleep] .beat{animation:doze 4.1s ease-in-out infinite}
+.dribble{animation:toss 1.85s ease-in-out infinite}
+.steam,.sleep-letters,.notes,.typing{animation:hum 1.7s ease-in-out infinite alternate}
+.notes{animation-duration:.6s}
+.typing{animation-duration:.3s}
+.yawn{transform-box:fill-box;transform-origin:center;animation:yawn 2.4s ease-in-out}
+}
