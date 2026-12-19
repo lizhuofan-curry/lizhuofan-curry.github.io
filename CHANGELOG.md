@@ -1,3 +1,7 @@
+# 2026-12-19 · 线路切换与运维中心
+
+- 提交 fix: shorten origin failover and show disk and service history。vercel.json 调整主备区域。lib/site-api.js 和 lib/site-request.js 缩短建连等待，标签页短期记住可用线路，写入仅在明确未建连时切换。app/admin/Operations.jsx 和 operations.css 展示磁盘变化与服务用量。README.md 补充采样口径。
+
 # 2026-12-19 · 第三阶段
 
 ## 访客互动与留言板

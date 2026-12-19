@@ -122,6 +122,102 @@ async function checkRoute(alt) {
     return "连接失败";
   }
 }
+function Resources({ diskHistory: points = [], services = [] }) {
+  const first = points[0];
+  const last = points.at(-1);
+  const values = points.map((p) => p[1]);
+  const low = Math.min(...values);
+  const span = Math.max(Math.max(...values) - low, 1048576);
+  const change = last && last[1] - first[1];
+  return (
+    <div className="ops-pair">
+      <section className="admin-panel ops-growth">
+        <h2>
+          <HardDrive />
+          磁盘趋势
+        </h2>
+        <small>近 24 小时 · 已用空间 · {points.length} 次采样</small>
+        {points.length > 1 ? (
+          <>
+            <strong>
+              {change > 0 ? "增加 " : change < 0 ? "减少 " : "无变化"}
+              {change !== 0 && bytes(Math.abs(change))}
+            </strong>
+            <svg
+              viewBox="0 0 400 104"
+              preserveAspectRatio="none"
+              role="img"
+              aria-label={"已用空间从 " + bytes(first[1]) + " 到 " + bytes(last[1])}
+            >
+              {points.map(([at, n], i) => {
+                const x = ((at - first[0]) / (last[0] - first[0])) * 396 + 2;
+                const y = 98 - ((n - low) / span) * 92;
+                const prev = points[i - 1];
+                return (
+                  <g key={at}>
+                    {prev && at - prev[0] <= 720000 && (
+                      <line
+                        x1={((prev[0] - first[0]) / (last[0] - first[0])) * 396 + 2}
+                        y1={98 - ((prev[1] - low) / span) * 92}
+                        x2={x}
+                        y2={y}
+                      />
+                    )}
+                    <circle cx={x} cy={y} r="1.6">
+                      <title>
+                        {date(at)} · {bytes(n)}
+                      </title>
+                    </circle>
+                  </g>
+                );
+              })}
+            </svg>
+            <div className="panel-head">
+              {[first, last].map(([at, n]) => (
+                <small key={at}>
+                  {date(at)}
+                  <br />
+                  {bytes(n)}
+                </small>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p>等待下一次采样</p>
+        )}
+      </section>
+      <section className="admin-panel ops-services">
+        <h2>
+          <Cpu />
+          服务资源
+        </h2>
+        <small>容器内存扣除非活跃文件缓存，CPU 按单核计</small>
+        {services.length ? (
+          <table>
+            <thead>
+              <tr>
+                <th>服务</th>
+                <th>内存</th>
+                <th>CPU</th>
+              </tr>
+            </thead>
+            <tbody>
+              {services.map((s) => (
+                <tr key={s.name}>
+                  <th scope="row">{s.name}</th>
+                  <td>{bytes(s.memory)}</td>
+                  <td>{s.cpu == null ? "—" : s.cpu.toFixed(2) + "%"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p>暂无容器采样</p>
+        )}
+      </section>
+    </div>
+  );
+}
 function Report({ data: d, checks, test, testing }) {
   const { alerts: a, backup: s } = d;
   const stale = a.includes("stale");
@@ -212,6 +308,7 @@ function Report({ data: d, checks, test, testing }) {
           <small>北京时间每天 03:15 备份 · 不含 Mac 副本状态</small>
         </section>
       </div>
+      {d.at && <Resources {...d} />}
       <section className="admin-panel ops-events">
         <div className="panel-head">
           <h2>

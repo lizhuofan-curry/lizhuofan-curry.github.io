@@ -1,7 +1,7 @@
 {
-  "regions": ["sfo1"],
+  "regions": ["iad1"],
   "functions": {
-    "app/api/admin/retry/route.js": { "regions": ["iad1"] },
-    "app/api/community/retry/route.js": { "regions": ["iad1"] }
+    "app/api/admin/retry/route.js": { "regions": ["fra1"] },
+    "app/api/community/retry/route.js": { "regions": ["fra1"] }
   }
 }
