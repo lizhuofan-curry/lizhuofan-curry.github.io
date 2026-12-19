@@ -1,3 +1,9 @@
+# 2026-12-19 · 写作、阅读与备份
+
+- 公开文章缓存和发布失效处理，统计保持动态。涉及 lib/site-api.js、lib/content.js。
+- 后台支持自动保存、未同步内容恢复、粘贴与拖放压缩图片、版本预览和恢复为草稿。涉及 app/admin、app/_components/MarkdownArticle.jsx、app/api、后端 editor.mjs 与 service.mjs。
+- 在 Mac 上定期拉取已校验的站点快照，加密保留最近 30 个日期。安装工具和数据库均不进入公开仓库。README.md 和 app/privacy/page.jsx 同步更新使用与备份说明。
+
 # 2026-12-18 · 服务连接区域
 
 - 东京的主备入口同时出现建连超时，直连阿里云的同版后台通过正式库验收。将 vercel.json 的函数区域调整至美国西部以复测不同线路。

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { compress } from "./image";
 import dynamic from "next/dynamic";
 import {
   ArrowLeft,
@@ -12,7 +13,29 @@ import {
 const Preview = dynamic(() =>
   import("../_components/MarkdownArticle").then((m) => m.MarkdownArticle)
 );
+const recoveryPrefix = "zhuo-recover-v1:";
+function pending() {
+  try {
+    return Object.keys(localStorage)
+      .filter((k) => k.startsWith(recoveryPrefix))
+      .map((k) => JSON.parse(localStorage.getItem(k)))
+      .filter((x) => x?.page && x.key)
+      .sort((a, b) => b.at - a.at);
+  } catch {
+    return [];
+  }
+}
+function storeLocal(key, doc) {
+  try {
+    if (doc) localStorage.setItem(key, JSON.stringify({ ...doc, key, at: Date.now() }));
+    else localStorage.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
 const prompts = {
+  restore: "将此版本恢复为草稿？当前草稿会保留在历史中，公开正文不变。",
   publish: "确认发布当前内容？访客将能看到这篇文章。",
   withdraw: "从网站撤回这篇文章并保留为草稿？",
   discard: "确认删除草稿？已发布的内容不会改变。",
@@ -26,12 +49,23 @@ export default function Writer({ api, onClose }) {
     [msg, setMsg] = useState(""),
     [error, setError] = useState("");
   const ref = useRef(null);
+  const file = useRef(null),
+    change = useRef(0),
+    localKey = useRef("");
+  const [sync, setSync] = useState(false),
+    [recoveries, setRecoveries] = useState([]),
+    [history, setHistory] = useState(null),
+    [past, setPast] = useState(null);
+  const locked = busy || sync;
   const call = (params = {}, payload) => api({ editor: 1, ...params }, payload);
   useEffect(() => {
     let active = true;
     api({ editor: 1 })
       .then((r) => {
-        if (active) setItems(r.items);
+        if (active) {
+          setItems(r.items);
+          setRecoveries(pending());
+        }
       })
       .catch((e) => {
         if (active) setError(e.message);
@@ -49,7 +83,62 @@ export default function Writer({ api, onClose }) {
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
+  // A server acknowledgment only clears the matching local edit.
+  useEffect(() => {
+    if (
+      !dirty ||
+      !doc ||
+      locked ||
+      error ||
+      !doc.page.title.trim() ||
+      !/^([a-z0-9]+-)*[a-z0-9]+$/.test(doc.page.slug)
+    )
+      return;
+    const timer = setTimeout(async () => {
+      const seq = change.current;
+      setSync(true);
+      try {
+        const r = await api(
+          { editor: 1 },
+          {
+            ...doc.page,
+            action: "draft",
+            version: doc.version,
+            create: !!doc.create,
+            tags: doc.page.tags.split(/[,，]/),
+            auto: true,
+          }
+        );
+        const same = seq === change.current;
+        setDoc((prev) => ({ ...r, page: prev.page }));
+        if (same) {
+          setDirty(false);
+          storeLocal(localKey.current, null);
+          setMsg("已自动保存");
+        }
+      } catch (e) {
+        setError(e.message + " 请保留当前页面，联网后重试。");
+      } finally {
+        setSync(false);
+      }
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [api, dirty, doc, locked, error]);
+  useEffect(() => {
+    function online() {
+      if (dirty) setError("");
+    }
+    window.addEventListener("online", online);
+    return () => window.removeEventListener("online", online);
+  }, [dirty]);
+  useEffect(() => {
+    if (dirty && doc) storeLocal(localKey.current, doc);
+  }, [dirty, doc]);
   function show(r, stay = false) {
+    setPast(null);
+    setHistory(null);
+    setRecoveries(pending());
+    localKey.current = recoveryPrefix + crypto.randomUUID();
     setDoc(r ? { ...r, page: { ...r.page, tags: r.page.tags.join("，") } } : null);
     setDirty(false);
     setMsg("");
@@ -60,7 +149,7 @@ export default function Writer({ api, onClose }) {
     }
   }
   async function run(fn) {
-    if (busy) return;
+    if (locked) return;
     setBusy(true);
     setMsg("");
     setError("");
@@ -78,20 +167,62 @@ export default function Writer({ api, onClose }) {
   }
   const page = doc?.page;
   function back() {
-    if (dirty && !window.confirm("还有未保存的修改，确认放弃并返回吗？")) return;
+    if (dirty && !window.confirm("尚未同步到服务器，确认返回文章列表吗？")) return;
     run(async () => {
       setItems((await call()).items);
       show(null);
     });
   }
   function update(key, value) {
-    setDoc((prev) => ({ ...prev, page: { ...prev.page, [key]: value } }));
+    change.current++;
+    const next = { ...doc, page: { ...page, [key]: value } };
+    const stored = storeLocal(localKey.current, next);
+    setDoc(next);
     setDirty(true);
-    setMsg("");
+    setMsg(stored ? "已暂存到本机" : "浏览器存储不可用，请手动保存");
     setError("");
   }
-  const field = (key) => ({ value: page[key], onChange: (e) => update(key, e.target.value) });
-  function save(action) {
+  function addImage(img) {
+    if (!img) return;
+    if (locked) {
+      setError("保存完成后请重新添加图片。");
+      return;
+    }
+    const start = ref.current.selectionStart,
+      end = ref.current.selectionEnd;
+    run(async () => {
+      const data = await compress(img);
+      const { url } = await call({}, { action: "upload", data });
+      const code = "\n\n![图片](" + url + ")\n\n";
+      update("body", page.body.slice(0, start) + code + page.body.slice(end));
+      requestAnimationFrame(() => {
+        ref.current?.focus();
+        ref.current?.setSelectionRange(start + 4, start + 6);
+      });
+    });
+  }
+  function recover(item) {
+    run(async () => {
+      let current;
+      try {
+        current = await call({ slug: item.page.slug });
+      } catch (e) {
+        if (e.status !== 404) throw e;
+      }
+      const copy = current && (item.create || current.version !== item.version);
+      const draft = !current || copy ? { create: true, version: 0 } : current;
+      draft.page = {
+        ...item.page,
+        tags: item.page.tags.split(/[,，]/),
+        slug: copy ? "note-" + crypto.randomUUID().slice(0, 10) : item.page.slug,
+      };
+      show(draft);
+      localKey.current = item.key;
+      setDirty(true);
+      if (copy) setMsg("服务器已有其他版本，已恢复为新的草稿。");
+    });
+  }
+  function save(action, revision) {
     if (["draft", "publish"].includes(action) && !page.title.trim())
       return setError("请填写标题。");
     if (action === "publish" && !page.body.trim()) return setError("请填写正文。");
@@ -102,6 +233,7 @@ export default function Writer({ api, onClose }) {
         {},
         {
           action,
+          revision,
           version: doc.version,
           create: !!doc.create,
           slug,
@@ -112,6 +244,7 @@ export default function Writer({ api, onClose }) {
           summary,
         }
       );
+      storeLocal(localKey.current, null);
       if (result.removed) {
         show(null);
         setItems((await call()).items);
@@ -120,6 +253,7 @@ export default function Writer({ api, onClose }) {
       show(result, true);
       setMsg(
         {
+          restore: "已恢复为草稿，确认后再发布",
           publish: "已发布",
           draft: "草稿已保存",
           discard: "已恢复原文",
@@ -142,14 +276,14 @@ export default function Writer({ api, onClose }) {
   return (
     <div className="writer">
       <div className="admin-panel writer-head">
-        <button disabled={busy} onClick={doc ? back : onClose}>
+        <button disabled={locked} onClick={doc ? back : onClose}>
           <ArrowLeft /> {doc ? "文章列表" : "数据与评论"}
         </button>
         <h1>{doc ? (doc.create ? "写文章" : "编辑文章") : "文章管理"}</h1>
         {!doc ? (
           <button
             className="button primary"
-            disabled={busy}
+            disabled={locked}
             onClick={() =>
               show({
                 create: true,
@@ -170,17 +304,43 @@ export default function Writer({ api, onClose }) {
           </button>
         ) : (
           <small>
-            {dirty ? "尚未保存" : doc.hasDraft ? "已存草稿" : doc.live ? "已发布" : "新文章"}
+            {sync
+              ? "正在自动保存…"
+              : dirty
+                ? "尚未同步"
+                : doc.hasDraft
+                  ? "已存草稿"
+                  : doc.live
+                    ? "已发布"
+                    : "新文章"}
           </small>
         )}
       </div>
       {!doc ? (
         <section className="admin-panel writer-list">
+          {recoveries.map((item) => (
+            <div className="recovery" key={item.key}>
+              <button disabled={locked} onClick={() => recover(item)}>
+                恢复本机未同步内容 · {item.page.title || "未命名文章"}
+              </button>
+              <button
+                disabled={locked}
+                onClick={() => {
+                  if (confirm("删除这份本机暂存？")) {
+                    storeLocal(item.key, null);
+                    setRecoveries(pending());
+                  }
+                }}
+              >
+                删除
+              </button>
+            </div>
+          ))}
           {!items && !error && <p>正在加载文章…</p>}
           {items?.map((item) => (
             <button
               key={item.slug}
-              disabled={busy}
+              disabled={locked}
               onClick={() => run(async () => show(await call({ slug: item.slug })))}
             >
               <strong>{item.title}</strong>
@@ -193,16 +353,91 @@ export default function Writer({ api, onClose }) {
         <>
           <section className="admin-panel compose">
             <div className="writer-tabs switches">
-              <button disabled={busy} aria-pressed={!preview} onClick={() => setPreview(false)}>
+              <button
+                disabled={busy}
+                aria-pressed={!preview && !history}
+                onClick={() => {
+                  setHistory(null);
+                  setPast(null);
+                  setPreview(false);
+                }}
+              >
                 <NotePencil />
                 编辑
               </button>
-              <button disabled={busy} aria-pressed={preview} onClick={() => setPreview(true)}>
+              <button
+                disabled={busy}
+                aria-pressed={preview && !history}
+                onClick={() => {
+                  setHistory(null);
+                  setPast(null);
+                  setPreview(true);
+                }}
+              >
                 <Eye />
                 预览
               </button>
+              {!doc.create && (
+                <button
+                  aria-pressed={!!history}
+                  disabled={locked || dirty}
+                  onClick={() =>
+                    run(async () => {
+                      setHistory((await call({ slug: page.slug, history: 1 })).items);
+                      setPast(null);
+                    })
+                  }
+                >
+                  历史版本
+                </button>
+              )}
             </div>
-            {preview ? (
+            {history ? (
+              <div className="history-pane">
+                <small>最多保留 30 个版本。恢复后先存为草稿。</small>
+                {!history.length && <p>暂无历史版本</p>}
+                {history.map((r) => (
+                  <button
+                    key={r.id}
+                    disabled={locked}
+                    aria-pressed={past?.id === r.id}
+                    onClick={() =>
+                      run(async () =>
+                        setPast({
+                          id: r.id,
+                          ...(await call({ history: 1, slug: page.slug, revision: r.id })).page,
+                        })
+                      )
+                    }
+                  >
+                    <span>
+                      {r.kind === "published"
+                        ? "原发布版"
+                        : r.kind === "auto"
+                          ? "自动保存"
+                          : "草稿"}{" "}
+                      · {r.title}
+                    </span>
+                    <small>{new Date(r.stamp).toLocaleString("zh-CN")}</small>
+                  </button>
+                ))}
+                {past && (
+                  <article className="writer-preview">
+                    <button
+                      className="button primary"
+                      disabled={locked}
+                      onClick={() => save("restore", past.id)}
+                    >
+                      恢复为草稿
+                    </button>
+                    <h1>{past.title}</h1>
+                    <div className="prose">
+                      <Preview preview>{past.body}</Preview>
+                    </div>
+                  </article>
+                )}
+              </div>
+            ) : preview ? (
               <article className="writer-preview">
                 <h1>{page.title || "未命名文章"}</h1>
                 <p>
@@ -211,32 +446,50 @@ export default function Writer({ api, onClose }) {
                 </p>
                 {page.summary && <div className="article-summary">{page.summary}</div>}
                 <div className="prose">
-                  <Preview>{page.body || "还没有正文。"}</Preview>
+                  <Preview preview>{page.body || "还没有正文。"}</Preview>
                 </div>
               </article>
             ) : (
               <fieldset disabled={busy}>
                 <label>
                   标题
-                  <input placeholder="给文章起个名字" maxLength={100} {...field("title")} />
+                  <input
+                    placeholder="给文章起个名字"
+                    maxLength={100}
+                    value={page.title}
+                    onChange={(e) => update("title", e.target.value)}
+                  />
                 </label>
                 <div className="writer-fields">
                   <label>
                     网址标识
-                    <input disabled={!doc.create} maxLength={80} {...field("slug")} />
+                    <input
+                      disabled={!doc.create || sync}
+                      maxLength={80}
+                      value={page.slug}
+                      onChange={(e) => update("slug", e.target.value)}
+                    />
                     <small>
                       {doc.create
-                        ? "首次保存后固定，可用小写字母、数字和短横线"
+                        ? "可自定义小写字母、数字和短横线。首次自动保存后固定。"
                         : "保留原链接和统计"}
                     </small>
                   </label>
                   <label>
                     分类
-                    <input maxLength={30} {...field("category")} />
+                    <input
+                      maxLength={30}
+                      value={page.category}
+                      onChange={(e) => update("category", e.target.value)}
+                    />
                   </label>
                   <label>
                     标签
-                    <input placeholder="用逗号分隔" {...field("tags")} />
+                    <input
+                      placeholder="用逗号分隔"
+                      value={page.tags}
+                      onChange={(e) => update("tags", e.target.value)}
+                    />
                   </label>
                 </div>
                 <label>
@@ -245,7 +498,8 @@ export default function Writer({ api, onClose }) {
                     rows={2}
                     placeholder="留空时自动摘取正文开头"
                     maxLength={600}
-                    {...field("summary")}
+                    value={page.summary}
+                    onChange={(e) => update("summary", e.target.value)}
                   />
                 </label>
                 <div className="format-tools">
@@ -254,45 +508,73 @@ export default function Writer({ api, onClose }) {
                   <button onClick={() => insert("**", "**", "加粗")}>加粗</button>
                   <button onClick={() => insert("[", "](https://)", "链接文字")}>链接</button>
                   <button onClick={() => insert("\n```\n", "\n```\n", "代码")}>代码块</button>
+                  <input
+                    type="file"
+                    ref={file}
+                    hidden
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => {
+                      addImage(e.target.files[0]);
+                      e.target.value = "";
+                    }}
+                  />
+                  <button disabled={locked} onClick={() => file.current.click()}>
+                    上传图片
+                  </button>
                   <small>{page.body.length} / 50000</small>
                 </div>
                 <textarea
                   ref={ref}
+                  onPaste={(e) => {
+                    const img = e.clipboardData.files[0];
+                    if (img) {
+                      e.preventDefault();
+                      addImage(img);
+                    }
+                  }}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    addImage(e.dataTransfer.files[0]);
+                  }}
                   aria-label="正文"
                   rows={15}
-                  placeholder="从这里开始写作，支持 Markdown…"
+                  placeholder="从这里开始写作，支持 Markdown，可粘贴或拖入图片…"
                   maxLength={50000}
-                  {...field("body")}
+                  value={page.body}
+                  onChange={(e) => update("body", e.target.value)}
                 />
               </fieldset>
             )}
           </section>
-          <div className="admin-panel writer-actions">
-            {doc.hasDraft && (doc.live || doc.canDiscard) && (
-              <button disabled={busy} onClick={() => save("discard")}>
-                删除草稿
+          {!history && (
+            <div className="admin-panel writer-actions">
+              {doc.hasDraft && (doc.live || doc.canDiscard) && (
+                <button disabled={locked} onClick={() => save("discard")}>
+                  删除草稿
+                </button>
+              )}
+              {doc.live && !doc.original && !dirty && !doc.hasDraft && (
+                <button disabled={locked} onClick={() => save("withdraw")}>
+                  撤回文章
+                </button>
+              )}
+              {doc.live && (
+                <a href={"/articles/" + page.slug} target="_blank" rel="noreferrer">
+                  查看原文 ↗
+                </a>
+              )}
+              <span role="status">{sync ? "正在自动保存…" : busy ? "正在处理…" : msg}</span>
+              <button disabled={locked} className="button" onClick={() => save("draft")}>
+                <FloppyDisk />
+                保存草稿
               </button>
-            )}
-            {doc.live && !doc.original && !dirty && !doc.hasDraft && (
-              <button disabled={busy} onClick={() => save("withdraw")}>
-                撤回文章
+              <button disabled={locked} className="button primary" onClick={() => save("publish")}>
+                <PaperPlaneTilt />
+                {doc.live ? "发布更新" : "发布文章"}
               </button>
-            )}
-            {doc.live && (
-              <a href={"/articles/" + page.slug} target="_blank" rel="noreferrer">
-                查看原文 ↗
-              </a>
-            )}
-            <span role="status">{busy ? "正在处理…" : msg}</span>
-            <button disabled={busy} className="button" onClick={() => save("draft")}>
-              <FloppyDisk />
-              保存草稿
-            </button>
-            <button disabled={busy} className="button primary" onClick={() => save("publish")}>
-              <PaperPlaneTilt />
-              {doc.live ? "发布更新" : "发布文章"}
-            </button>
-          </div>
+            </div>
+          )}
         </>
       )}
       {error && <p role="alert">{error}</p>}

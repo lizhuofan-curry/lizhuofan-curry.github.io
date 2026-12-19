@@ -417,3 +417,14 @@
  .writer input,.writer textarea{font-size:16px;}
  .writer-list button{padding-inline:0}
 }
+.writer .format-tools input[hidden]{display:none}
+.history-pane { display:grid; gap:10px; min-width:0; overflow-wrap:anywhere }
+.history-pane>button,.writer .recovery {display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:14px;padding:12px;background:var(--wash);flex-wrap:wrap;text-align:left}
+.history-pane>button[aria-pressed=true]{box-shadow: inset 0 0 0 2px var(--accent)}
+.history-pane .writer-preview {min-width:0;width:100%}
+.history-pane .writer-preview .primary {margin-bottom:16px}
+.writer .recovery {flex-wrap:nowrap;margin-bottom:8px}
+.writer .recovery button:last-child{width:auto;flex-shrink:0}
+.writer .writer-list strong{overflow-wrap:anywhere}
+.writer .writer-tabs{flex-wrap:wrap;justify-content:center}
+@media(max-width:520px){.writer .writer-tabs button{padding:8px 10px;font-size:13px}}
