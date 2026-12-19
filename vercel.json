@@ -1,1 +1,7 @@
-{"regions":["hkg1"]}
+{
+  "regions": ["sfo1"],
+  "functions": {
+    "app/api/admin/retry/route.js": { "regions": ["icn1"] },
+    "app/api/community/retry/route.js": { "regions": ["icn1"] }
+  }
+}
