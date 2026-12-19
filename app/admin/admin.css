@@ -503,3 +503,48 @@
 .mood-options button[aria-pressed=true]{border-color:var(--accent);background:var(--wash)}
 .mood-panel select{background:var(--wash)}
 @media(max-width:700px){.mood-panel{grid-template-columns:minmax(0,1fr);gap:18px}.mood-sample{padding:14px}.mood-sample .portrait{width:148px}}
+
+.admin .admin-filter {
+ display:grid;
+ grid-template-columns:repeat(7,minmax(0,1fr));
+ gap:8px;
+}
+.admin-filter > :is(button,select,a) {min-width:0;min-height:44px;justify-content:center}
+.admin .admin-filter button {padding:10px 4px;border-radius:14px}
+.admin .admin-filter select {width:100%;grid-column:1/-1}
+.admin .admin-filter:has(a) select {grid-column:1/-2}
+.admin .admin-filter a {padding-inline:6px;font-size:14px}
+.admin .panel-head,.admin .writer-actions,.admin .switches {max-width:100%;flex-wrap:wrap}
+.admin :is(.writer-list button>span,.rank button>span,.project-fields,.profile-form,.writer fieldset,.source-row,.assets article,.profile-submit,.writer-preview) {min-width:0;overflow-wrap:anywhere}
+.admin .writer fieldset {grid-template-columns:minmax(0,1fr)}
+.admin .list-controls:has(select) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+.admin .list-controls select {width:100%}
+.admin .writer-list button small {white-space:normal}
+.admin .profile-form .social-editor select {width:110px}
+.admin .moment-tools label {min-width:0}
+.admin .moment-tools select {max-width:100%}
+.admin :is(.profile-form,.moment-admin,.writer) select:not([multiple]):not([size]) {background-color:var(--wash)}
+.admin .writer input:not(:focus) {text-overflow:ellipsis}
+.admin :is(input,textarea,select,fieldset) {max-width:100%}
+.admin .rank > button > span {white-space:normal;overflow-wrap:anywhere}
+@media(max-width:800px) {
+ .admin .admin-filter {grid-template-columns:repeat(4,minmax(0,1fr))}
+ .admin .admin-filter select,.admin .admin-filter:has(a) select {grid-column:1/-1}
+ .admin .admin-filter:not(:has(a)) button:last-of-type {grid-column:span 2}
+ .admin .admin-filter a {grid-row:2;grid-column:4}
+ .admin .admin-filter button,.admin .admin-filter a {font-size:13px}
+}
+@media(max-width:600px) {
+ .admin .admin-filter {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .admin .admin-filter:not(:has(a)) button:last-of-type {grid-column:auto}
+ .admin .admin-filter:not(:has(a)) select {grid-column:2/-1}
+ .admin .admin-filter a {grid-row:3;grid-column:2/-1}
+ .admin .list-controls:has(select) {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .admin .list-controls select {font-size:14px}
+ .admin .profile-form .social-editor > div {display:grid;grid-template-columns:minmax(0,1fr) repeat(3,36px);gap:6px}
+ .admin .profile-form .social-editor select {width:100%;grid-column:1/-1}
+ .admin .profile-form .social-editor input {min-width:0}
+ .admin .profile-form .social-editor button {width:36px;min-height:40px;justify-content:center}
+ .admin .writer-head {gap:10px;flex-wrap:wrap}
+ .admin .writer-head h1 {order:-1;width:100%}
+}

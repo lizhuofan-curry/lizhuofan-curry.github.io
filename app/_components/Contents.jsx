@@ -1,10 +1,20 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { CaretUp } from "@phosphor-icons/react";
+import { CaretDown, CaretUp } from "@phosphor-icons/react";
 export function Contents({ toc }) {
   const [active, setActive] = useState(""),
     progress = useRef(null);
   const navigation = useRef(null);
+  const disclosure = useRef(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    function outside(e) {
+      if (!navigation.current?.parentElement?.contains(e.target)) setOpen(false);
+    }
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [open]);
   useEffect(() => {
     const sections = toc.map((item) => document.getElementById(item.id)).filter(Boolean);
     const article = document.getElementById("article-body");
@@ -43,6 +53,7 @@ export function Contents({ toc }) {
     if (!nav) return;
     const link = nav.querySelector("[aria-current]");
     if (!link) return;
+    if (matchMedia("(max-width: 900px)").matches) return;
     const panel = nav.parentElement;
     if (panel.scrollHeight > panel.clientHeight) {
       const base = panel.getBoundingClientRect(),
@@ -50,21 +61,41 @@ export function Contents({ toc }) {
       if (rect.top < base.top + 10 || rect.bottom > base.bottom - 10)
         panel.scrollTop += rect.top - base.top - panel.clientHeight * 0.4;
     }
-    if (nav.scrollWidth <= nav.clientWidth) return;
-    const offset = link.getBoundingClientRect().left - nav.getBoundingClientRect().left;
-    if (offset < 0 || offset + link.offsetWidth > nav.clientWidth) nav.scrollLeft += offset - 10;
   }, [active]);
   return (
     <>
       {!!toc.length && (
-        <aside className="toc-card">
+        <aside
+          className="toc-card"
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && open) {
+              setOpen(false);
+              disclosure.current.focus();
+            }
+          }}
+          onBlur={(e) => {
+            if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+          }}
+        >
+          <button
+            type="button"
+            className="toc-toggle"
+            ref={disclosure}
+            aria-expanded={open}
+            aria-controls="section-list"
+            onClick={() => setOpen((v) => !v)}
+          >
+            目录<span>{toc.find((item) => item.id === active)?.text || toc[0].text}</span>
+            <CaretDown weight="bold" />
+          </button>
           <strong>目录</strong>
-          <nav ref={navigation} aria-label="文章目录">
+          <nav id="section-list" ref={navigation} aria-label="文章目录">
             {toc.map((item) => (
               <a
                 href={"#" + item.id}
                 aria-current={active === item.id ? "location" : undefined}
                 key={item.id}
+                onClick={() => setOpen(false)}
               >
                 {item.text}
               </a>

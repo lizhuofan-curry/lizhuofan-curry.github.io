@@ -1,3 +1,7 @@
+# 2026-12-19 · 下拉选项与窄屏排版
+
+- 提交 fix: keep dropdowns and card contents within responsive layouts。app/experience.css、app/collection.css、app/admin/admin.css 统一下拉框的箭头间距和选项换行，适配小屏筛选、后台工具栏、文章统计、表格及项目卡片。app/_components/Contents.jsx 将手机端横向目录换成可以收起、键盘操作和滚动的目录，保留桌面目录跟随。
+
 # 2026-12-19 · 个人动态时间轴
 
 - 提交 feat: publish personal moments with a monthly timeline。app/moments、app/_components/Moment.jsx 和首页名片接入公开动态与月份归档。app/admin 的动态管理支持编辑、配图、隐藏和恢复。导航沿用「我」，在 app/sitemap.js 收录 /moments。lib/site-api.js 为登录后的动态提交限制请求大小并要求重新验证公开图片。私有服务和素材引用检查单独部署。

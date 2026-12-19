@@ -334,11 +334,12 @@ body:has(.home) .footer {
     var(--end)
   );
 }
+@media (min-width:641px) and (max-width:939px) { .shelf .project-card {flex-basis:calc((100% - 14px) / 2)} }
 .rail[data-left="true"] {
-  --start: transparent;
+  --start: #000b;
 }
 .rail[data-right="true"] {
-  --end: transparent;
+  --end: #000b;
 }
 .project-card {
   scroll-snap-align: start;
@@ -482,26 +483,16 @@ body:has(.home) .footer {
     max-height: none;
     border-radius: 24px;
   }
-  .toc-card nav {
-    display: flex;
-    gap: 14px;
-    overflow: auto;
-    scrollbar-width: thin;
-  }
-  .toc-card nav a {
-    white-space: nowrap;
-    margin: 0;
-    padding: 5px 0;
-    font-size: 14px;
-  }
-  .toc-card nav a:before,
-  .toc-card strong {
-    display: none;
-  }
-  .toc-card nav a[aria-current] {
-    text-decoration: underline;
-  }
+  .toc-card strong, .toc-card nav a:before, .toc-toggle[aria-expanded=false] ~ nav {display:none}
+  .article-page .toc-card {overflow:visible; padding:6px 16px}
+  .toc-card .toc-toggle {display:flex}
+  .toc-toggle span {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;color:var(--muted);font-weight:400}
+  .toc-toggle[aria-expanded=true] svg {transform:rotate(180deg)}
+  .article-page .toc-card nav {position:absolute;inset:calc(100% + 5px) 0 auto;max-height:min(48dvh,360px); overflow-y:auto;overscroll-behavior:contain;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 34px #14275224}
+  .toc-card nav a {padding:10px 12px; margin:0; border-radius:12px; font-size:14px;overflow-wrap:anywhere;display:block}
+  .toc-card nav a[aria-current]{background:var(--wash)}
 }
+.toc-toggle {display:none;width:100%;align-items:center;gap:12px;color:var(--accent);font-weight:600;min-height:42px;font-size:14px}
 @media (max-width: 640px) {
   .site-header {
     gap: 6px;
@@ -621,7 +612,7 @@ body:has(.home) .footer {
     gap: 10px;
   }
   .project-card {
-    flex-basis: min(82%, 268px);
+    flex-basis: 100%;
   }
   .to-top {
     right: 4px;
@@ -704,7 +695,7 @@ body:has(.home) .footer {
   }
 }
 @media (min-width: 940px) {
-  .shelf:first-child .project-card {
+  .shelf .project-card {
     flex-basis: calc((100% - 28px) / 3);
   }
   .shelf:first-child .project-visual {
@@ -717,7 +708,7 @@ body:has(.home) .footer {
   }
 }
 .entry p {
-  color: var(--soft);
+  color: color-mix(in srgb, var(--ink) 78%, var(--soft));
 }
 .entry .meta {
   margin-block: 6px 12px;
@@ -752,4 +743,26 @@ body:has(.home) .footer {
 .note-filter :is(select,button),.pin{color:var(--accent);background:var(--wash);border:0;border-radius:12px;padding:6px 9px;font-size:14px;max-width:150px;cursor:pointer}
 .pin{vertical-align:middle;margin-right:9px;white-space:nowrap}
 .note-cover{width:100%;height:auto;margin-block:18px;border-radius:16px}
-@media(max-width:650px){.note-filter{width:100%;margin:0}.note-filter select{max-width:36%;padding:6px 2px}}
+@media(max-width:650px){
+  .note-filter {margin:0;display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:6px}
+  .note-filter select {width:100%;max-width:none}
+  .note-filter a {grid-column:1/-1;justify-self:end;font-size:14px}
+  .note-filter button {min-height:40px}
+}
+@media(max-width:520px) {
+  .blog .entry {display:grid;grid-template-columns:minmax(0,1fr) 28%;align-items:center;gap:8px 12px;padding:14px}
+  .blog .entry>div:first-child {display:contents}
+  .blog .entry :is(h2,.meta), .blog .entry:not(:has(.thumbnail)) p {grid-column:1/-1}
+  .blog .entry .meta {margin:0}
+  .blog .entry .meta .counts {flex-basis:auto}
+  .blog .entry .thumbnail {width:100%}
+  .blog .entry p {-webkit-line-clamp:4}
+  .page-shell:not(.blog,.article-page,.projects,.moment-page) {padding:22px 18px}
+}
+.entry>div:first-child, .entry .meta, .archive a span, .byline .identity {min-width:0;overflow-wrap:anywhere}
+.meta > span:not(.counts),.meta .counts {max-width:100%;white-space:normal;flex-wrap:wrap}
+.archive a svg,.project-copy h3 svg {flex:none}
+.toc-card nav a,.prose td,.prose th {overflow-wrap:anywhere}
+.prose table {display:block;max-width:100%;overflow-x:auto;border-spacing:0;border:1px solid var(--line);border-radius:12px}
+.prose :is(th,td) {padding:8px 12px;min-width:6em;text-align:left;border-bottom:1px solid var(--line)}
+.prose th {background:var(--wash)}

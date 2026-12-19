@@ -445,3 +445,73 @@ body:has(dialog[open]) {
     height: auto;
   }
 }
+
+@media(min-width:651px) {
+ .blog .note-filter select {width:126px}
+}
+.blog .note-filter button {min-height:40px}
+.blog .note-filter button:is(:hover,:focus-visible) {background:var(--accent);color:var(--surface)}
+/* Keep a separate gutter for the arrow, including native select fallbacks. */
+:is(.admin,.blog) select:not([multiple]):not([size]) {
+  min-inline-size:0;
+  max-inline-size:100%;
+  min-block-size:40px;
+  padding-inline:12px 34px;
+  line-height:1.45;
+  font-family:inherit;
+  text-overflow:ellipsis;
+  cursor:pointer;
+  appearance:none;
+  background-image:linear-gradient(45deg, transparent 50%, currentColor 50%),linear-gradient(135deg,currentColor 50%, transparent 50%);
+  background-position:right 17px center,right 12px center;
+  background-size:5px 5px;
+  background-repeat:no-repeat;
+}
+:is(.admin,.blog) select:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+@supports (appearance:base-select) {
+  :is(.admin,.blog) select:not([multiple]):not([size]), :is(.admin,.blog) select::picker(select) {appearance:base-select}
+  :is(.admin,.blog) select:not([multiple]):not([size]) {
+    background-image:none;
+    align-items:center;
+    gap:10px;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    padding-inline:12px;
+  }
+  :is(.admin,.blog) select::picker-icon {flex:none;color:currentColor;font-size:12px}
+  :is(.admin,.blog) select::picker(select) {
+    min-width:min(anchor-size(width),calc(100vw - 24px));
+    width:max-content;
+    max-width:min(28rem,calc(100vw - 24px));
+    max-height:min(46dvh,22rem);
+    padding:5px;
+    margin-block:5px;
+    background:var(--surface);
+    color:var(--ink);
+    border:1px solid var(--line);
+    border-radius:16px;
+    box-shadow:0 12px 36px #14275226;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  :is(.admin,.blog) select option {
+    white-space:normal;
+    overflow-wrap:anywhere;
+    font:inherit;
+    font-weight:400;
+    line-height:1.5;
+    min-height:40px;
+    padding:9px 12px;
+    border-radius:11px;
+  }
+  :is(.admin,.blog) option:is(:hover,:focus-visible,:checked) {background:var(--wash);color:var(--accent)}
+  :is(.admin,.blog) option:checked {font-weight:600}
+}
+@media(max-width:370px) {
+  .blog .note-filter {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .blog .note-filter button:only-of-type:last-child {grid-column:1/-1;max-width:none}
+  .blog .note-filter a {grid-column:auto;justify-self:center}
+}
+@media(forced-colors:active) {
+  :is(.admin,.blog) select:not([multiple]):not([size]) {appearance:auto;background-image:none}
+}
