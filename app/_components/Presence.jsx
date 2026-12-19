@@ -31,11 +31,20 @@ export function Presence({ children }) {
     let alive = true,
       busy = false,
       expiry;
-    async function refresh() {
+    async function refresh(initial = false) {
       if (document.hidden || busy) return;
       busy = true;
       try {
-        const { presence: p } = await siteRequest("/api/community?presence=1");
+        const slug = path.split("/")[2];
+        const standalone = "/api/community?presence=1";
+        const url =
+          initial === true && path.startsWith("/articles")
+            ? "/api/community" + (slug ? "?slug=" + encodeURIComponent(slug) : "")
+            : standalone;
+        let data = await siteRequest(url);
+        if (url !== standalone && !Object.hasOwn(data, "presence"))
+          data = await siteRequest(standalone);
+        const p = data.presence;
         if (!alive) return;
         clearTimeout(expiry);
         const remaining = p?.expires ? p.expires - Date.now() : Infinity;
@@ -48,16 +57,19 @@ export function Presence({ children }) {
         busy = false;
       }
     }
-    refresh();
+    refresh(true);
     const polling = setInterval(refresh, 60000);
     document.addEventListener("visibilitychange", refresh);
-    window.addEventListener("pageshow", refresh);
+    const restore = (e) => {
+      if (e.persisted) refresh();
+    };
+    window.addEventListener("pageshow", restore);
     return () => {
       alive = false;
       clearInterval(polling);
       clearTimeout(expiry);
       document.removeEventListener("visibilitychange", refresh);
-      window.removeEventListener("pageshow", refresh);
+      window.removeEventListener("pageshow", restore);
     };
   }, [path]);
   return <Status.Provider value={value}>{children}</Status.Provider>;

@@ -17,11 +17,14 @@ export function ArticleStats({ children }) {
       }
     }
     refresh();
-    window.addEventListener("pageshow", refresh);
+    const restore = (e) => {
+      if (e.persisted) refresh();
+    };
+    window.addEventListener("pageshow", restore);
     window.addEventListener("focus", refresh);
     return () => {
       active = false;
-      window.removeEventListener("pageshow", refresh);
+      window.removeEventListener("pageshow", restore);
       window.removeEventListener("focus", refresh);
     };
   }, []);

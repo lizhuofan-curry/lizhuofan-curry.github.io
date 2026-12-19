@@ -1,3 +1,8 @@
+# 2026-12-19 · 运维中心与文章加载
+
+- 提交 feat: add private operations dashboard and coalesce public article reads。app/admin/Console.jsx、Operations.jsx 和 operations.css 增加登录后的主机指标、快照校验、线路历史、手动测速和异常提示。运维服务与采集器独立部署。
+- app/_components/Presence.jsx 和 Community.jsx 共用文章首次互动请求。lib/site-request.js 合并进行中的公开读请求。lib/content.js 将按修订号缓存的正文保留一小时，目录仍为一分钟，发布失效和定时可见性检查保留。
+
 # 2026-12-19 · 公开内容优先从主线路读取
 
 - 首尔备用入口重复超时，保留已通过登录和公开计数测试的美国西部主入口，将备用入口移到美国东部。渲染文章时优先请求源站，仅在失败时通过备用区域读取公开内容。不会转发会话或重复写入。

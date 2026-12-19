@@ -15,6 +15,7 @@ import {
   House,
 } from "@phosphor-icons/react";
 import { Media, Projects } from "./Studio";
+import Operations, { HealthNotice } from "./Operations";
 import PresencePanel from "./PresencePanel";
 import Writer from "./Writer";
 import { DocumentLink } from "../_components/DocumentLink";
@@ -262,6 +263,11 @@ export default function Console() {
       window.removeEventListener("pageshow", restore);
     };
   }, [load]);
+  const expired = useCallback(() => {
+    setWriting(false);
+    setSigned(false);
+    setData(null);
+  }, []);
   const login = (e) => {
     e.preventDefault();
     const key = new FormData(e.currentTarget).get("key");
@@ -302,6 +308,7 @@ export default function Console() {
     setWriting(false);
     load({ ...query, slug: "", page: 1 });
   };
+  if (writing === "ops") return <Operations api={api} onClose={closeStudio} onExpired={expired} />;
   if (writing === "presence") return <PresencePanel api={api} onClose={closeStudio} />;
   if (writing === "projects") return <Projects api={api} onClose={closeStudio} />;
   if (writing === "media")
@@ -369,6 +376,9 @@ export default function Console() {
         <button className="studio-link" onClick={() => setWriting("presence")}>
           我的状态
         </button>
+        <button className="studio-link" onClick={() => setWriting("ops")}>
+          运维中心
+        </button>
         <select
           aria-label="筛选文章"
           disabled={busy}
@@ -388,6 +398,7 @@ export default function Console() {
           </a>
         )}
       </div>
+      <HealthNotice status={data.health} open={() => setWriting("ops")} />
       <div className="metrics">
         {[
           ["累计阅读", sum(selected.map((p) => p.views))],
