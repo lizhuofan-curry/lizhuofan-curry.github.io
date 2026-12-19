@@ -10,6 +10,7 @@ export default async function sitemap() {
     "",
     "/articles",
     "/moments",
+    "/guestbook",
     "/projects",
     "/privacy",
     ...articles.map(({ slug }) => `/articles/${slug}`),

@@ -1,0 +1,233 @@
+.board h1,
+.article-actions,
+.article-actions :is(a, button),
+.comment-by,
+.saved-list :is(div, a, button),
+.admin .inbox button,
+.owner-form > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.board h1,
+.saved-list h2 {
+  font-size: 26px;
+  color: var(--accent);
+}
+.board > p,
+.saved-list > p {
+  margin: 10px 0 18px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.board .discussion {
+  margin-top: 20px;
+}
+.board :is(input, textarea),
+.discussion form :is(input, textarea),
+.owner-form textarea {
+  font-size: 16px;
+}
+.article-actions,
+.comment-by,
+.discussion h2,
+.saved-list > div,
+.owner-form > div,
+.admin .review footer {
+  flex-wrap: wrap;
+}
+.saved-list > div {
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.saved-list a {
+  flex: 1 1 188px;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  color: var(--ink);
+  min-height: 42px;
+}
+.saved-list a svg {
+  flex: none;
+}
+.article-actions {
+  margin-top: 28px;
+  font-size: 15px;
+}
+.article-actions button,
+.saved-list button,
+.comment-by button,
+.replying button,
+.discussion .board-link,
+.article-actions a {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 24px;
+}
+.article-actions button,
+.saved-list button,
+.comment-by button:hover,
+.replying button:hover {
+  background: var(--wash);
+}
+.article-actions button[aria-pressed="true"],
+.article-actions button:hover {
+  background: var(--accent);
+  color: var(--surface);
+}
+.article-actions svg,
+.saved-list svg {
+  font-size: 19px;
+}
+.article-actions a,
+.discussion .board-link,
+.comment-by button {
+  margin-left: auto;
+}
+.discussion .board-link {
+  display: flex;
+  align-items: center;
+}
+.article-actions p {
+  flex-basis: 100%;
+}
+.discussion form .emoji-row,
+.owner-form .emoji-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 2px;
+}
+.emoji-row button {
+  font-size: 19px;
+  width: 40px;
+  min-height: 40px;
+  border-radius: 12px;
+}
+.emoji-row button:is(:hover, :focus-visible) {
+  background: var(--wash);
+}
+.discussion form .replying,
+.admin .review blockquote {
+  margin: 0;
+  padding: 4px 12px;
+  background: var(--wash);
+  color: var(--ink);
+  border-radius: 12px;
+}
+.discussion .comment,
+.discussion .replying,
+.owner-form,
+.board,
+.article-actions {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.comment-by bdi,
+.comment p bdi {
+  margin: 0;
+}
+.comment-by {
+  gap: 5px 10px;
+}
+.discussion .nested-comment {
+  margin-left: 12px;
+  padding: 6px 0 12px 14px;
+  border: 0;
+  border-left: 3px solid var(--wash);
+}
+.discussion .nested-comment p span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.host-badge {
+  display: inline-block;
+  background: var(--accent);
+  color: var(--surface);
+  padding: 2px 7px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 10px;
+  vertical-align: middle;
+}
+.review .host-badge {
+  margin-left: 6px;
+}
+.discussion button:disabled,
+.article-actions button:disabled {
+  opacity: 0.6;
+}
+.admin .inbox:empty {
+  display: none;
+}
+.admin .inbox button {
+  border-radius: 16px;
+  padding: 14px 18px;
+  width: 100%;
+  background: var(--surface);
+  font-weight: 600;
+  color: var(--accent);
+  font-size: 15px;
+}
+.inbox button span {
+  margin-left: auto;
+}
+.admin .review blockquote {
+  padding: 12px;
+  margin-top: 10px;
+  white-space: pre-wrap;
+}
+.admin .owner-form {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+.owner-form > div {
+  justify-content: flex-end;
+}
+.owner-form textarea {
+  display: block;
+  margin-top: 8px;
+  width: 100%;
+  resize: vertical;
+  background: var(--surface);
+  border: 1px solid var(--rim);
+  border-radius: 12px;
+  color: var(--ink);
+  padding: 12px;
+  font-family: inherit;
+}
+@media (max-width: 520px) {
+  .blog .library-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .blog .library-tabs a {
+    padding: 0;
+    justify-content: center;
+    font-size: clamp(12px, 3.6vw, 14px);
+    gap: 0;
+  }
+  .blog .library-tabs a svg {
+    display: none;
+  }
+  .article-actions button,
+  .article-actions a {
+    padding: 0 9px;
+    gap: 4px;
+  }
+  .article-actions {
+    gap: 5px;
+  }
+  .discussion .emoji-row button,
+  .admin .emoji-row button {
+    width: calc(25% - 2px);
+  }
+}

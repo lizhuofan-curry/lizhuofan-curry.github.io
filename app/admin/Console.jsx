@@ -1,4 +1,5 @@
 "use client";
+import {Inbox,OwnerForm} from "./CommentTools";
 import dynamic from "next/dynamic";
 import { siteRequest } from "../../lib/site-request";
 import { useState, useCallback, useEffect, useRef } from "react";
@@ -366,12 +367,14 @@ export default function Console() {
   const select = (slug) => {
     if (!busy) load({ ...query, page: 1, slug });
   };
-  const act = (item, to) =>
+  const act = (item, to) => {
+    if(to==="rejected"&&item.hasReplies&&!confirm("撤下这条评论及其公开回复？恢复时需要逐条重新公开。"))return;
     load(
       query,
       { action: "review", id: item.id, from: item.status, to },
       to === "approved" ? "评论已公开。" : "评论已隐藏，可在「已隐藏」中恢复。"
     );
+  };
   return (
     <>
       <header className="admin-head admin-panel">
@@ -398,6 +401,10 @@ export default function Console() {
           </button>
         </div>
       </header>
+      <Inbox api={api} busy={busy} data={data} open={async()=>{
+        await load({status:"pending",slug:"",page:1});
+        requestAnimationFrame(()=>document.querySelector(".moderation")?.scrollIntoView({block:"start"}));
+      }}/>
       <div className="admin-filter">
         {[
           [true, "文章管理", Article],
@@ -423,20 +430,22 @@ export default function Console() {
           value={query.slug}
           onChange={(e) => select(e.target.value)}
         >
-          <option value="">全部文章</option>
+          <option value="">全部文章与留言</option>
+          <option value=":guestbook">留言板</option>
           {data.posts.map((p) => (
             <option key={p.slug} value={p.slug}>
               {p.title}
             </option>
           ))}
         </select>
-        {data.slug && (
+        {data.slug === ":guestbook" ? <a href="/guestbook" target="_blank" rel="noreferrer">查看留言板 <ArrowSquareOut/></a> : data.slug && (
           <a href={"/articles/" + data.slug} target="_blank" rel="noreferrer">
             查看文章 <ArrowSquareOut />
           </a>
         )}
       </div>
       <HealthNotice status={data.health} open={() => setWriting("ops")} />
+      {data.slug!==":guestbook"&&<>
       <div className="metrics">
         {[
           ["累计阅读", sum(selected.map((p) => p.views))],
@@ -450,7 +459,7 @@ export default function Console() {
           </div>
         ))}
       </div>
-      <Overview data={data} select={select} />
+      <Overview data={data} select={select} /></>}
       <section className="admin-panel moderation" aria-busy={busy}>
         <div className="panel-head">
           <h2>
@@ -483,16 +492,19 @@ export default function Console() {
           <article key={item.id} className="review">
             <div>
               <strong>
-                <bdi>{item.nickname}</bdi>
+                <bdi>{item.nickname}</bdi>{!!item.owner&&<span className="host-badge">博主</span>}
               </strong>
               <small>{fmt.format(item.created)}</small>
-              <a href={"/articles/" + item.slug} target="_blank" rel="noreferrer">
-                {data.posts.find((p) => p.slug === item.slug)?.title || item.slug}{" "}
+              <a href={item.slug===":guestbook"?"/guestbook":"/articles/" + item.slug} target="_blank" rel="noreferrer">
+                {item.slug===":guestbook"?"留言板":data.posts.find((p) => p.slug === item.slug)?.title || item.slug}{" "}
                 <ArrowSquareOut />
               </a>
             </div>
+            {item.parent&&<blockquote>回复 <bdi>{item.replyTo}</bdi> · {item.original}
+              {item.parentState!=="approved"&&<strong>（请先恢复上级评论）</strong>}</blockquote>}
             <p dir="auto">{item.body}</p>
             <footer>
+              {item.status==="approved"&&<OwnerForm item={item} api={api} busy={busy} refresh={()=>load({...query,page:1},null,"博主回复已公开。")}/>}
               {item.status !== "rejected" && (
                 <button
                   disabled={busy}
@@ -505,7 +517,7 @@ export default function Console() {
               )}
               {item.status !== "approved" && (
                 <button
-                  disabled={busy}
+                  disabled={busy||!!(item.parent&&item.parentState!=="approved")}
                   className="button primary"
                   onClick={() => act(item, "approved")}
                 >

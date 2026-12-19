@@ -1,3 +1,9 @@
+# 2026-12-19 · 第三阶段
+
+## 访客互动与留言板
+
+- 提交 feat: add moderated guestbook, threaded replies, likes and browser bookmarks。app/guestbook、app/_components 下的 Community、ReplyBox、Bookmarks 与 app/interactions.css 实现回复、表情、点赞和浏览器收藏。SiteHeader、Navigation、SiteFooter、app/layout.jsx、app/sitemap.js 及 app/articles 的 page.jsx 和 Series.jsx 提供页面入口。app/admin/Console.jsx 和 CommentTools.jsx 支持博主回复、待审提醒和留言板筛选。lib/site-api.js 隔离点赞标识，app/privacy/page.jsx 和 README.md 记录数据用途与审核规则。阿里云服务独立迁移已有评论，保留历史审核状态。
+
 # 2026-12-19 · 知识地图初次加载
 
 - 提交 fix: enable map controls only after hydration。app/articles/KnowledgeMap.jsx 在交互事件就绪后开放下拉框和探索按钮，避免慢速网络下首次选择与地图内容不一致，保留文章直达链接。

@@ -1,5 +1,5 @@
 import { getPublishedArticles, getSeries } from "../../lib/content";
-import { Books, Graph, ListBullets, ArrowLeft, ArrowRight } from "@phosphor-icons/react/ssr";
+import { BookmarkSimple, Books, Graph, ListBullets, ArrowLeft, ArrowRight } from "@phosphor-icons/react/ssr";
 import "./series.css";
 
 export function LibraryTabs({ view }) {
@@ -9,6 +9,7 @@ export function LibraryTabs({ view }) {
         [null, "全部文章", ListBullets],
         ["series", "专栏", Books],
         ["map", "知识地图", Graph],
+        ["saved", "收藏", BookmarkSimple],
       ].map(([id, title, Icon]) => (
         <a
           key={title}

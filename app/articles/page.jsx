@@ -2,6 +2,7 @@ import { DocumentLink } from "../_components/DocumentLink";
 import { getPublishedArticles } from "../../lib/content";
 export const dynamic = "force-dynamic";
 import { Columns, LibraryTabs } from "./Series";
+import { Bookmarks } from "../_components/Bookmarks";
 import KnowledgeMap from "./KnowledgeMap";
 import { getSeries, getPublishedProjects } from "../../lib/content";
 import Image from "next/image";
@@ -18,6 +19,13 @@ export const metadata = {
 };
 export default async function Articles({ searchParams }) {
   const { category, tag, view, focus } = await searchParams;
+  if (view === "saved") {
+    const articles = (await getPublishedArticles()).map(({slug,title})=>({slug,title}));
+    return <main id="main-content" className="page-shell blog">
+      <h1 className="sr-only">收藏</h1>
+      <div className="posts"><LibraryTabs view="saved"/><Bookmarks articles={articles}/></div>
+    </main>;
+  }
   if (view === "series" || view === "map") {
     const series = await getSeries();
     const articles = (await getPublishedArticles()).map(({ slug, title, tags }) => ({

@@ -3,6 +3,7 @@ import { Presence } from "./_components/Presence";
 import "./motion.css";
 import { Backdrop } from "./_components/Backdrop";
 import "./globals.css";
+import "./interactions.css";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { SiteFooter } from "./_components/SiteFooter";

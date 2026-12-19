@@ -1,7 +1,9 @@
 "use client";
 import { siteRequest as request } from "../../lib/site-request";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, useRef } from "react";
 import { Eye, Chats, PaperPlaneTilt } from "@phosphor-icons/react";
+import { ReplyBox } from "./ReplyBox";
+import { Actions } from "./Bookmarks";
 const Stats = createContext(null);
 const endpoint = "/api/community";
 export function ArticleStats({ children }) {
@@ -60,6 +62,14 @@ export function Numbers({ slug, detail }) {
 }
 
 export function Discussion({ slug, children }) {
+  const board = slug === ":guestbook";
+  const formRef = useRef(null);
+  const [target, setTarget] = useState(null);
+  function reply(item) {
+    setTarget(item);
+    setMessage("");
+    formRef.current.elements.body.focus();
+  }
   const [data, setData] = useState(null);
   const [message, setMessage] = useState("");
   const [unavailable, setUnavailable] = useState(false);
@@ -96,6 +106,7 @@ export function Discussion({ slug, children }) {
           return;
         }
         setData(result);
+        if (board) return;
         schedule();
         document.addEventListener("visibilitychange", schedule);
       } catch {
@@ -108,7 +119,7 @@ export function Discussion({ slug, children }) {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", schedule);
     };
-  }, [slug, url]);
+  }, [slug, url, board]);
 
   async function submit(event) {
     event.preventDefault();
@@ -121,11 +132,13 @@ export function Discussion({ slug, children }) {
       await request(endpoint, {
         action: "comment",
         slug,
+        parent: target?.id,
         nickname: fields.get("nickname"),
         body: fields.get("body"),
       });
       form.reset();
-      setMessage("评论已提交，审核通过后会显示在这里。");
+      setTarget(null);
+      setMessage((target ? "回复" : board ? "留言" : "评论") + "已提交，审核通过后会显示在这里。");
     } catch (error) {
       setMessage(error.message);
     } finally {
@@ -152,53 +165,66 @@ export function Discussion({ slug, children }) {
       {children}
       {unavailable && <p role="status">评论暂时无法加载，请稍后刷新。</p>}
       {data && (
-        <section className="discussion" id="comments" aria-labelledby="comments-title">
-          <h2 id="comments-title">
-            <Chats aria-hidden="true" />
-            评论 · {data.comments}
-          </h2>
-          <form onSubmit={submit}>
-            <label>
-              昵称
-              <input
-                name="nickname"
-                required
-                maxLength={24}
-                autoComplete="nickname"
-                placeholder="怎么称呼你？"
-              />
-            </label>
-            <label>
-              留言
-              <textarea name="body" required maxLength={800} rows={3} placeholder="写下你的想法…" />
-            </label>
-            <div>
-              <small>审核通过后公开，请勿填写联系方式。</small>
-              <button className="button" disabled={sending}>
-                <PaperPlaneTilt aria-hidden="true" />
-                {sending ? "正在提交…" : "提交评论"}
-              </button>
-            </div>
-            <p role="status">{message}</p>
-          </form>
-          {data.items.map((item) => (
-            <div className="comment" key={item.id}>
-              <bdi>{item.nickname}</bdi>
-              <time dateTime={new Date(item.created).toISOString()}>
-                {new Date(item.created).toLocaleString("zh-CN", {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                })}
-              </time>
-              <p dir="auto">{item.body}</p>
-            </div>
-          ))}
-          {data.more && (
-            <button className="button" onClick={older} disabled={loading}>
-              查看更早的评论
-            </button>
+        <>
+          {!board && (
+            <Actions
+              slug={slug}
+              data={data}
+              onChange={(changes) => setData((prev) => ({ ...prev, ...changes }))}
+            />
           )}
-        </section>
+          <section className="discussion" id="comments" aria-labelledby="comments-title">
+            <h2 id="comments-title">
+              <Chats aria-hidden="true" />
+              {board ? "留言" : "评论"} · {data.comments}
+              {!board && (
+                <a className="board-link" href="/guestbook">
+                  去留言板 →
+                </a>
+              )}
+            </h2>
+            <form ref={formRef} onSubmit={submit}>
+              {target && (
+                <div className="replying">
+                  <span>
+                    回复 <bdi>{target.nickname}</bdi>
+                  </span>
+                  <button type="button" disabled={sending} onClick={() => setTarget(null)}>
+                    取消回复
+                  </button>
+                </div>
+              )}
+              <label>
+                昵称
+                <input
+                  name="nickname"
+                  disabled={sending}
+                  required
+                  maxLength={24}
+                  autoComplete="nickname"
+                  placeholder="怎么称呼你？"
+                />
+              </label>
+              <ReplyBox disabled={sending} />
+              <div>
+                <small>审核通过后公开，请勿填写联系方式。</small>
+                <button className="button" disabled={sending}>
+                  <PaperPlaneTilt aria-hidden="true" />
+                  {sending ? "正在提交…" : target ? "提交回复" : board ? "提交留言" : "提交评论"}
+                </button>
+              </div>
+              <p role="status">{message}</p>
+            </form>
+            {data.items.map((item) => (
+              <Thread key={item.id} root={item} url={url} onReply={reply} sending={sending} />
+            ))}
+            {data.more && (
+              <button className="button" onClick={older} disabled={loading}>
+                查看更早的评论
+              </button>
+            )}
+          </section>
+        </>
       )}
     </Stats.Provider>
   );
@@ -222,4 +248,59 @@ function readingSource() {
   )
     return "social";
   return "external";
+}
+
+function Thread({ root, url, onReply, sending }) {
+  const [children, setChildren] = useState(root.replies ?? []);
+  const [more, setMore] = useState(root.moreReplies);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  async function next() {
+    setLoading(true);
+    setError("");
+    try {
+      const page = await request(url + "&root=" + root.id + "&after=" + children.at(-1).id);
+      setChildren((prev) => [...prev, ...page.replies]);
+      setMore(page.moreReplies);
+    } catch {
+      setError("加载回复失败，请重试。");
+    } finally {
+      setLoading(false);
+    }
+  }
+  return (
+    <div className="comment-thread">
+      {[root, ...children].map((item) => (
+        <div className={"comment" + (item.parent ? " nested-comment" : "")} key={item.id}>
+          <div className="comment-by">
+            <bdi>{item.nickname}</bdi>
+            {!!item.owner && <strong className="host-badge">博主</strong>}
+            <time dateTime={new Date(item.created).toISOString()}>
+              {new Date(item.created).toLocaleString("zh-CN", {
+                dateStyle: "medium",
+                timeStyle: "short",
+              })}
+            </time>
+            <button disabled={sending} onClick={() => onReply(item)}>
+              回复
+            </button>
+          </div>
+          <p dir="auto">
+            {item.replyTo && (
+              <span>
+                回复 <bdi>{item.replyTo}</bdi>{" "}
+              </span>
+            )}
+            {item.body}
+          </p>
+        </div>
+      ))}
+      {more && (
+        <button className="button" onClick={next} disabled={loading}>
+          更多回复
+        </button>
+      )}
+      {error && <p role="alert">{error}</p>}
+    </div>
+  );
 }
