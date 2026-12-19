@@ -1,7 +1,9 @@
 import { DocumentLink } from "../_components/DocumentLink";
 import { getPublishedArticles } from "../../lib/content";
 export const dynamic = "force-dynamic";
-import { getPublishedProjects } from "../../lib/content";
+import { Columns, LibraryTabs } from "./Series";
+import KnowledgeMap from "./KnowledgeMap";
+import { getSeries, getPublishedProjects } from "../../lib/content";
 import Image from "next/image";
 import { Archive } from "../_components/Archive";
 import { ProjectVisual } from "../_components/ProjectVisual";
@@ -15,7 +17,32 @@ export const metadata = {
   alternates: { canonical: "/articles" },
 };
 export default async function Articles({ searchParams }) {
-  const { category, tag } = await searchParams;
+  const { category, tag, view, focus } = await searchParams;
+  if (view === "series" || view === "map") {
+    const series = await getSeries();
+    const articles = (await getPublishedArticles()).map(({ slug, title, tags }) => ({
+      slug,
+      title,
+      tags,
+    }));
+    return (
+      <main id="main-content" className="page-shell blog">
+        <h1 className="sr-only">{view === "series" ? "文章专栏" : "知识地图"}</h1>
+        <div className="posts">
+          <LibraryTabs view={view} />
+          {view === "series" ? (
+            <Columns series={series} articles={articles} />
+          ) : (
+            <KnowledgeMap
+              series={series}
+              articles={articles}
+              focus={typeof focus === "string" ? focus : ""}
+            />
+          )}
+        </div>
+      </main>
+    );
+  }
   const projects = await getPublishedProjects();
   const all = await getPublishedArticles();
   const articles = all.filter(
@@ -46,6 +73,7 @@ export default async function Articles({ searchParams }) {
       </div>
       <ArticleStats>
         <div className="posts">
+          <LibraryTabs view={null} />
           {articles
             .filter((a) => !a.archived || a.pinned)
             .map((a, i) => {

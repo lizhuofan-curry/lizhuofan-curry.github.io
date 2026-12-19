@@ -1,3 +1,4 @@
+import { NextChapter } from "../Series";
 import { Reader } from "../../_components/Reader";
 import Image from "next/image";
 import { ArticleMeta } from "../../_components/ArticleMeta";
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }) {
     : {};
 }
 
-export default async function ArticlePage({ params }) {
+export default async function ArticlePage({ params, searchParams }) {
   const { slug } = await params;
   const article = await getPublishedArticle(slug);
   if (!article) notFound();
@@ -94,6 +95,7 @@ export default async function ArticlePage({ params }) {
                 <span key={tag}>{tag}</span>
               ))}
             </div>
+            <NextChapter slug={slug} column={(await searchParams).column} />
           </Discussion>
           <footer className="article-end">
             <DocumentLink href="/articles">阅读其他文章</DocumentLink>

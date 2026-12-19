@@ -11,6 +11,7 @@ import {
   FloppyDisk,
   PaperPlaneTilt,
 } from "@phosphor-icons/react";
+const SeriesPanel = dynamic(() => import("./SeriesPanel"));
 const Preview = dynamic(() =>
   import("../_components/MarkdownArticle").then((m) => m.MarkdownArticle)
 );
@@ -44,6 +45,7 @@ const prompts = {
   discard: "确认删除草稿？已发布的内容不会改变。",
 };
 export default function Writer({ api, onClose }) {
+  const [seriesOpen, setSeriesOpen] = useState(false);
   const [items, setItems] = useState(null),
     [doc, setDoc] = useState(null),
     [preview, setPreview] = useState(false),
@@ -325,6 +327,7 @@ export default function Writer({ api, onClose }) {
       el.setSelectionRange(a + before.length, a + before.length + word.length);
     });
   }
+  if (seriesOpen) return <SeriesPanel api={api} onClose={() => setSeriesOpen(false)} />;
   if (media)
     return (
       <div className="writer">
@@ -353,6 +356,7 @@ export default function Writer({ api, onClose }) {
           <ArrowLeft /> {doc ? "文章列表" : "数据与评论"}
         </button>
         <h1>{doc ? (doc.create ? "写文章" : "编辑文章") : "文章管理"}</h1>
+        {!doc && <button className="button" disabled={locked} onClick={()=>setSeriesOpen(true)}>专栏管理</button>}
         {!doc ? (
           <button
             className="button primary"

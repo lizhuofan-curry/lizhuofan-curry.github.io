@@ -1,0 +1,304 @@
+.library-tabs,
+.shelves header,
+.chapters > div,
+.knowledge label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.library-tabs {
+  margin-bottom: 20px;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+.library-tabs a,
+.shelves a,
+.chapters :is(div a, small),
+.knowledge :is(a, small) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.library-tabs a {
+  border-radius: 22px;
+  padding: 0 16px;
+  min-height: 44px;
+}
+.library-tabs a:is([aria-current], :hover),
+.shelves a:hover,
+.chapters > a:hover,
+.branches li:hover {
+  background: var(--wash);
+}
+:is(.shelves, .chapters, .knowledge, .library-tabs) svg {
+  flex: none;
+  font-size: 1.18em;
+}
+.shelves,
+.chapters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.shelves section,
+.chapters > a,
+.branches li {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px;
+  scroll-margin: 20px;
+}
+.shelves section:target,
+.branches li:hover {
+  border-color: var(--rim);
+}
+.shelves header,
+.chapters > div {
+  justify-content: space-between;
+}
+.shelves h2,
+.knowledge h2 {
+  font-size: 21px;
+  line-height: 1.45;
+  color: var(--accent);
+  margin: 0;
+}
+.shelves :is(header span, small),
+.knowledge p,
+.shelves p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 6px 0 14px;
+}
+.shelves header span {
+  margin: 0;
+}
+.shelves ol,
+.branches ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.shelves a {
+  min-height: 48px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 15px;
+  padding: 8px 0;
+  gap: 12px;
+}
+.shelves a span {
+  color: var(--soft);
+  font: 500 13px monospace;
+}
+.shelves a svg {
+  margin-left: auto;
+  color: var(--soft);
+}
+.chapters {
+  margin: 26px 0;
+  gap: 10px;
+}
+.chapters > div {
+  grid-column: 1/-1;
+  gap: 4px;
+  font-size: 15px;
+}
+.chapters div a {
+  min-height: 42px;
+}
+.chapters > a {
+  color: var(--ink);
+  padding: 16px;
+}
+.chapters small {
+  margin-bottom: 6px;
+}
+.chapters [rel="next"] {
+  grid-column: 2;
+  text-align: right;
+}
+.chapters [rel="next"] small {
+  justify-content: flex-end;
+}
+.knowledge {
+  overflow-wrap: anywhere;
+}
+.knowledge label {
+  font-weight: 600;
+  color: var(--ink);
+}
+.knowledge select {
+  min-width: 0;
+  width: min(380px, 100%);
+  min-height: 44px;
+  background: var(--wash);
+  color: var(--accent);
+  border: none;
+  border-radius: 14px;
+  font: inherit;
+}
+.branches {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  padding: 40px 5%;
+  gap: 72px;
+  background: radial-gradient(var(--line) 1px, transparent 1.2px) 0 0/15px 15px;
+  border-radius: 20px;
+}
+.branches .origin {
+  position: relative;
+  background: var(--wash);
+  border: 1px solid var(--rim);
+  padding: 22px;
+  border-radius: 22px;
+}
+.origin h2 {
+  text-wrap: balance;
+  margin: 14px 0;
+}
+.origin a {
+  min-height: 44px;
+  width: fit-content;
+  border-radius: 24px;
+  background: var(--accent);
+  color: var(--surface);
+  font-size: 15px;
+  padding: 0 16px;
+}
+.branches ul {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.branches li {
+  display: flex;
+  align-items: center;
+  position: relative;
+  background: var(--surface);
+  padding: 0;
+}
+.branches li button {
+  background: transparent;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+  line-height: 1.55;
+  font-weight: 600;
+  padding: 16px;
+  color: var(--ink);
+  border-radius: 16px;
+}
+.branches li a {
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  flex: none;
+}
+.branches li small {
+  margin-bottom: 4px;
+  font-weight: 400;
+}
+.branches li:before,
+.branches li:after,
+.branches:has(ul) .origin:after {
+  content: "";
+  position: absolute;
+  left: -37px;
+  width: 36px;
+  top: 50%;
+  border-top: 2px solid var(--rim);
+  pointer-events: none;
+}
+.branches li:after {
+  border: 0;
+  border-left: 2px solid var(--rim);
+  height: calc(100% + 20px);
+  top: -10px;
+}
+.branches li:first-child:after {
+  top: 50%;
+  height: calc(50% + 10px);
+}
+.branches li:last-child:after {
+  height: calc(50% + 10px);
+}
+.branches li:only-child:after {
+  display: none;
+}
+.branches:has(ul) .origin:after {
+  left: 100%;
+  width: 39px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .branches li {
+    animation: unfold 0.32s var(--ease);
+  }
+  @keyframes unfold {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
+@media (max-width: 720px) {
+  .shelves,
+  .branches,
+  .chapters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chapters [rel="next"] {
+    grid-column: 1;
+  }
+  .shelves section,
+  .branches .origin {
+    padding: 16px;
+  }
+  .branches {
+    gap: 20px;
+    padding: 12px 0;
+  }
+  .branches ul {
+    margin-left: 28px;
+  }
+  .branches li:before {
+    width: 15px;
+    left: -16px;
+  }
+  .branches li:after,
+  .branches li:first-child:after {
+    display: block;
+    top: -23px;
+    height: calc(100% + 24px);
+    left: -16px;
+  }
+  .branches li:last-child:after {
+    height: calc(50% + 24px);
+  }
+  .branches:has(ul) .origin:after {
+    display: none;
+  }
+  .library-tabs {
+    justify-content: space-between;
+    gap: 2px;
+  }
+  .library-tabs a {
+    padding: 0 8px;
+    gap: 4px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 385px) {
+  .library-tabs a svg {
+    display: none;
+  }
+}

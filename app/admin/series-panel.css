@@ -1,0 +1,58 @@
+.series-edit .series-bar,
+.series-edit li,
+.series-edit li div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.series-edit .series-bar {
+  margin-bottom: 10px;
+}
+.series-edit :is(.admin-panel, fieldset, li span, .series-bar, ol) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.series-edit .series-bar select {
+  flex: 1 1 180px;
+}
+.series-edit select {
+  width: 100%;
+  padding-block: 9px;
+  background-color: var(--wash);
+  border-radius: 12px;
+  color: var(--accent);
+  font: inherit;
+  border: none;
+}
+.series-edit ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.series-edit li {
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+}
+.series-edit li span {
+  flex: 1 1 180px;
+}
+.series-edit li div {
+  margin-left: auto;
+}
+.series-edit button {
+  min-height: 42px;
+  justify-content: center;
+  border-radius: 12px;
+}
+.series-edit li button {
+  width: 42px;
+  background: var(--wash);
+}
+.series-edit [role="alert"] {
+  color: var(--ink);
+  background: var(--wash);
+  padding: 12px;
+  border-radius: 14px;
+}

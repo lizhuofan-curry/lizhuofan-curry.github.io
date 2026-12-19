@@ -1,3 +1,7 @@
+# 2026-12-19 · 文章专栏与知识地图
+
+- 提交 feat: add article series and interactive knowledge map。app/articles 的列表、专栏和地图共用公开文章，详情页按专栏顺序展示上下篇。app/_data/series.json 提供初始章节。app/admin/Writer.jsx、SeriesPanel.jsx 和 series-panel.css 提供专栏与章节编辑。lib/content.js、lib/site-api.js 在发布后刷新公开目录。私有服务单独发布，沿用已登录的编辑接口，按版本和公开文章清单校验，撤回时隐藏对应章节。
+
 # 2026-12-19 · 全站界面细节
 
 - 提交 fix: refine responsive menus, navigation, search and reading layouts。app/_components/Contents.jsx 和 app/collection.css 根据可视空间定位目录并优化混排标题。app/experience.css 对齐下拉选项。app/_components/SiteHeader.jsx、app/globals.css 改善搜索输入提示及小屏结果。app/home.css 调整短屏名片。app/admin/Console.jsx 和 app/admin/admin.css 统一管理入口。app/motion.css 统一过渡并保留减少动态效果设置。
