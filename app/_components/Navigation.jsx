@@ -52,7 +52,7 @@ export function Navigation() {
       )}
       {navigation.map(({ href, label }) => {
         const Glyph = icons[href];
-        const active = path === href || path.startsWith(href + "/");
+        const active = (path === "/moments" && href === "/") || path === href || path.startsWith(href + "/");
         return (
           <a key={href} href={href} aria-current={active ? "page" : undefined}>
             <span>

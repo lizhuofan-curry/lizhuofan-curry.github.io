@@ -1,3 +1,7 @@
+# 2026-12-19 · 个人动态时间轴
+
+- 提交 feat: publish personal moments with a monthly timeline。app/moments、app/_components/Moment.jsx 和首页名片接入公开动态与月份归档。app/admin 的动态管理支持编辑、配图、隐藏和恢复。导航沿用「我」，在 app/sitemap.js 收录 /moments。lib/site-api.js 为登录后的动态提交限制请求大小并要求重新验证公开图片。私有服务和素材引用检查单独部署。
+
 # 2026-12-19 · 首页管理
 
 - 提交 feat: add homepage customization and live preview。app/admin/Console.jsx、Homepage.jsx 和 homepage.css 增加首页预览、发布和多窗口冲突提示。app/_components 下的 HomeCard、Identity、Clock、Portrait、Profile 和 Presence 共享名片、公告及限时装饰。app/articles/page.jsx 显示公告。app/layout.jsx 和 ThemeToggle 保留访客配色。lib/site-api.js 仅为登录后的首页编辑请求扩大请求上限。私有后端独立发布。

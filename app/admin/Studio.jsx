@@ -259,7 +259,7 @@ export function Media({ api, mode, onPick, onClose }) {
                         : onPick(f.url)
                     }
                   >
-                    {cover ? "裁剪为封面" : "插入正文"}
+                    {cover ? "裁剪为封面" : mode === "moment" ? "选用图片" : "插入正文"}
                   </button>
                 ) : (
                   <button

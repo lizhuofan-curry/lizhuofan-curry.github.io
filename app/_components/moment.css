@@ -1,0 +1,215 @@
+.page-shell.moment-page {
+  padding: clamp(20px, 4vw, 36px);
+}
+.moment-sheet {
+  color: var(--ink);
+}
+.moment-title,
+.moment-title h1,
+.moment-month h2 button,
+.moment-entry header,
+.moment-lightbox div,
+.moment-lightbox button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.moment-title {
+  justify-content: space-between;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+}
+.moment-title h1 {
+  font-size: 26px;
+  margin: 0;
+}
+.moment-title button,
+.moment-more,
+.moment-month button[aria-expanded] {
+  color: var(--accent);
+  font-weight: 600;
+}
+.moment-more,
+.moment-title button {
+  border-radius: 18px;
+  padding: 7px 15px;
+  background: var(--wash);
+  font-size: 14px;
+}
+.moment-month h2 {
+  margin: 24px 0 0;
+  font-size: 18px;
+}
+.moment-month button[aria-expanded] {
+  padding: 6px 0;
+}
+.moment-month [aria-expanded="false"] svg {
+  transform: rotate(-90deg);
+}
+.moment-entry header {
+  font-size: 14px;
+  color: var(--soft);
+  flex-wrap: wrap;
+  line-height: 1.6;
+  gap: 10px;
+}
+.moment-entry time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.moment-topic {
+  background: var(--wash);
+  color: var(--accent);
+  padding: 2px 9px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.moment-month .moment-entry {
+  margin-left: 6px;
+  padding: 20px 0 15px 28px;
+  border-left: 2px solid var(--line);
+  position: relative;
+}
+.moment-month .moment-entry:before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  position: absolute;
+  top: 28px;
+  left: -6px;
+  background: var(--button);
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px var(--wash);
+}
+.moment-entry p {
+  font-size: 16px;
+  color: var(--ink);
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  margin: 12px 0 0;
+}
+.moment-photos {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  max-width: 540px;
+}
+.moment-photos[data-count="1"] {
+  grid-template-columns: 1fr;
+  max-width: 420px;
+}
+.moment-photos:is([data-count="2"], [data-count="4"]) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 420px;
+}
+.moment-photos button {
+  border-radius: 14px;
+  overflow: hidden;
+  aspect-ratio: 1;
+  width: 100%;
+  display: block;
+}
+.moment-photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.moment-photos[data-count="1"] button {
+  aspect-ratio: auto;
+}
+.moment-photos[data-count="1"] img {
+  height: auto;
+  max-height: 400px;
+}
+.moment-lightbox {
+  margin: auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: white;
+  max-width: 96vw;
+  max-height: 96dvh;
+}
+.moment-lightbox::backdrop {
+  background: #101729e6;
+}
+.moment-lightbox img {
+  width: auto;
+  height: auto;
+  max-height: 78dvh;
+  max-width: 94vw;
+  object-fit: contain;
+  border-radius: 14px;
+  display: block;
+  margin: auto;
+}
+.moment-lightbox div {
+  justify-content: center;
+  margin-top: 12px;
+}
+.moment-lightbox button {
+  justify-content: center;
+  color: white;
+  background: #17243ec9;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-size: 21px;
+}
+.moment-lightbox .photo-close {
+  position: fixed;
+  right: 18px;
+  top: 18px;
+}
+.moment-empty {
+  text-align: center;
+  color: var(--soft);
+  padding: 58px 0;
+  line-height: 2;
+}
+.moment-empty svg {
+  font-size: 52px;
+}
+.moment-empty h2 {
+  font-size: 18px;
+  margin: 8px 0 16px;
+}
+.moment-empty a {
+  font-size: 15px;
+  color: var(--accent);
+}
+.moment-more {
+  display: block;
+  margin: 20px auto 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .moment-photos img,
+  .moment-month button svg {
+    transition: transform 0.3s var(--ease);
+  }
+  .moment-photos button:hover img {
+    transform: scale(1.04);
+  }
+  .moment-month > div:not([hidden]) {
+    animation: pop 0.25s var(--ease);
+  }
+}
+@media (max-width: 490px) {
+  .moment-month .moment-entry {
+    padding-left: 16px;
+  }
+  .moment-entry header {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .moment-title h1 {
+    font-size: 22px;
+  }
+  .moment-photos button {
+    border-radius: 10px;
+  }
+}

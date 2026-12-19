@@ -335,3 +335,22 @@ body:has(.home) .footer {
 }
 @keyframes festival-sway { from {transform:rotate(-6deg)} to {transform: rotate(6deg)} }
 @media(max-width:380px) { .calling-card .actions {gap:6px;} }
+
+.home .latest-moment {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  width:fit-content;
+  max-width:calc(100% - 42px);
+  margin: -12px auto 16px;
+  padding:7px 12px;
+  color:var(--soft);
+  font-size:13px;
+  background:var(--wash);
+  border-radius:20px;
+  transition:transform .25s var(--ease);
+}
+.latest-moment:is(:hover,:focus-visible) {transform:translateY(-2px)}
+.latest-moment :is(b,svg) {flex:none;color:var(--accent)}
+.latest-moment span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:14em}
+@media(max-width:480px),(max-height:680px){.home .latest-moment {margin-top:0}}

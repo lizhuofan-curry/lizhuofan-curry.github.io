@@ -21,6 +21,7 @@ import PresencePanel from "./PresencePanel";
 import Writer from "./Writer";
 import { DocumentLink } from "../_components/DocumentLink";
 import { ThemeToggle } from "../_components/ThemeToggle";
+const MomentsPanel=dynamic(()=>import("./MomentsPanel"));
 const Homepage = dynamic(() => import("./Homepage"));
 const labels = { pending: "待审核", approved: "已公开", rejected: "已隐藏" };
 const fmt = new Intl.DateTimeFormat("zh-CN", {
@@ -334,6 +335,7 @@ export default function Console() {
     setWriting(false);
     load({ ...query, slug: "", page: 1 });
   };
+  if (writing === "moments") return <MomentsPanel api={api} onClose={closeStudio}/>;
   if (writing === "profile") return <Homepage api={api} onClose={closeStudio} />;
   if (writing === "ops") return <Operations api={api} onClose={closeStudio} onExpired={expired} />;
   if (writing === "presence") return <PresencePanel api={api} onClose={closeStudio} />;
@@ -394,6 +396,7 @@ export default function Console() {
         <button className="button primary" onClick={() => setWriting(true)}>
           文章管理
         </button>
+        <button className="studio-link" onClick={() => setWriting("moments")}>动态管理</button>
         <button className="studio-link" onClick={() => setWriting("projects")}>
           项目管理
         </button>

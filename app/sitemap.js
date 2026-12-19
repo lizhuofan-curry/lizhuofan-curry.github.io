@@ -9,6 +9,7 @@ export default async function sitemap() {
   const paths = [
     "",
     "/articles",
+    "/moments",
     "/projects",
     "/privacy",
     ...articles.map(({ slug }) => `/articles/${slug}`),

@@ -1,0 +1,107 @@
+.moment-admin {
+  max-width: 800px;
+  margin: auto;
+}
+.moment-admin .writer-head a,
+.moment-tools,
+.moment-admin .moment-tools label,
+.moment-thumbs {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.moment-admin h2 {
+  font-size: 19px;
+  color: var(--accent);
+}
+.moment-admin :is(h2, p) {
+  margin: 0;
+}
+.moment-admin section > p {
+  padding-top: 16px;
+  color: var(--soft);
+}
+.moment-admin .moment-tools select {
+  width: auto;
+  padding: 8px 10px;
+  background: var(--wash);
+  border-radius: 12px;
+  color: var(--accent);
+}
+.moment-tools button {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--wash);
+}
+.moment-admin .moment-tools .primary {
+  margin-left: auto;
+  width: auto;
+}
+.moment-admin .moment-tools small {
+  margin-left: auto;
+  color: var(--soft);
+}
+.moment-admin .moment-entry {
+  border-top: 1px solid var(--line);
+  padding: 18px 0;
+  margin-top: 14px;
+}
+.moment-admin .moment-entry p,
+.moment-admin .moment-entry .moment-tools {
+  margin-top: 12px;
+}
+.moment-admin .moment-thumbs button {
+  position: relative;
+}
+.moment-thumbs img {
+  object-fit: cover;
+  border-radius: 12px;
+}
+.moment-thumbs svg {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  background: var(--surface);
+  border-radius: 50%;
+  width: 23px;
+  height: 23px;
+  padding: 4px;
+}
+.moment-admin .remove {
+  color: #be4c46;
+}
+.moment-admin .moment-alert {
+  position: sticky;
+  top: 10px;
+  bottom: 10px;
+  z-index: 2;
+  color: var(--accent);
+  display: flex;
+  gap: 12px;
+}
+.moment-admin .moment-lightbox button {
+  color: #fff;
+}
+.moment-admin button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+@media (max-width: 480px) {
+  .moment-admin .writer-head h1 {
+    width: 100%;
+    order: -1;
+  }
+  .moment-admin .moment-tools label {
+    display: grid;
+    gap: 5px;
+    font-size: 14px;
+  }
+  .moment-admin .moment-tools button {
+    padding: 10px;
+    font-size: 14px;
+  }
+  .moment-admin .moment-tools {
+    gap: 6px;
+  }
+}

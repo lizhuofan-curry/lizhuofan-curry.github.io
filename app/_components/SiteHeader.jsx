@@ -155,7 +155,7 @@ export function SiteHeader() {
     <header
       className={
         "site-header shell " +
-        (pathname === "/articles"
+        (pathname === "/articles" || pathname === "/moments"
           ? "writer"
           : pathname === "/projects"
             ? "shelf-head"
@@ -166,7 +166,9 @@ export function SiteHeader() {
     >
       <div className="mast">
         <Navigation />
-        {(pathname === "/articles" || pathname.startsWith("/articles/")) && (
+        {(pathname === "/articles" ||
+          pathname === "/moments" ||
+          pathname.startsWith("/articles/")) && (
           <div className="byline">
             <Portrait />
             <Identity compact />

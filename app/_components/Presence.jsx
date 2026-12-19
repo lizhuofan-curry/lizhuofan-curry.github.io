@@ -21,16 +21,24 @@ export const timeLabel = (stamp) =>
     minute: "2-digit",
     hour12: false,
   }).format(stamp);
+export const LatestMoment = createContext(null);
 export const Profile = createContext(null);
 export const useProfile = () => useContext(Profile);
 const Status = createContext(null);
 export const usePresence = () => useContext(Status);
 export function Presence({ children }) {
   const path = usePathname();
+  const [latest, setLatest] = useState(null);
   const [profile, setProfile] = useState(null);
   const [value, setValue] = useState(null);
   useEffect(() => {
-    if (path !== "/" && !path.startsWith("/articles") && !path.startsWith("/projects")) return;
+    if (
+      path !== "/" &&
+      path !== "/moments" &&
+      !path.startsWith("/articles") &&
+      !path.startsWith("/projects")
+    )
+      return;
     let alive = true,
       busy = false,
       expiry,
@@ -52,6 +60,7 @@ export function Presence({ children }) {
         if (!alive) return;
         const settings = data.profile || null;
         setProfile(settings);
+        if (path === "/") setLatest(data.latest || null);
         clearTimeout(festival);
         if (settings?.until) {
           const left = Date.parse(settings.until + "T00:00:00+08:00") + 86400000 - Date.now();
@@ -100,7 +109,9 @@ export function Presence({ children }) {
   }, [path]);
   return (
     <Profile.Provider value={profile}>
-      <Status.Provider value={value}>{children}</Status.Provider>
+      <LatestMoment.Provider value={latest}>
+        <Status.Provider value={value}>{children}</Status.Provider>
+      </LatestMoment.Provider>
     </Profile.Provider>
   );
 }
