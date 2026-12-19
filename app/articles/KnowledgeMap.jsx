@@ -1,6 +1,11 @@
 "use client";
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { ArrowUpRight, Graph } from "@phosphor-icons/react";
+
+// Avoid accepting changes before the client attaches the map handlers.
+const subscribe = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
 
 function relations(article, all, series) {
   const result = new Map();
@@ -23,6 +28,7 @@ function relations(article, all, series) {
 }
 
 export default function KnowledgeMap({ articles, series, focus }) {
+  const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
   const heading = useRef(null);
   const [slug, setSlug] = useState(focus);
   function select(next, explore = false) {
@@ -40,7 +46,7 @@ export default function KnowledgeMap({ articles, series, focus }) {
     <section className="knowledge">
       <label>
         从这篇开始
-        <select value={current.slug} onChange={(e) => select(e.target.value)}>
+        <select disabled={!ready} value={current.slug} onChange={(e) => select(e.target.value)}>
           {articles.map((a) => (
             <option key={a.slug} value={a.slug}>
               {a.title}
@@ -67,6 +73,7 @@ export default function KnowledgeMap({ articles, series, focus }) {
               <li key={slug}>
                 <button
                   type="button"
+                  disabled={!ready}
                   onClick={() => select(slug, true)}
                   aria-label={"探索 " + index.get(slug).title}
                 >

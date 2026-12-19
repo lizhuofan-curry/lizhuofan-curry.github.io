@@ -1,3 +1,7 @@
+# 2026-12-19 · 知识地图初次加载
+
+- 提交 fix: enable map controls only after hydration。app/articles/KnowledgeMap.jsx 在交互事件就绪后开放下拉框和探索按钮，避免慢速网络下首次选择与地图内容不一致，保留文章直达链接。
+
 # 2026-12-19 · 文章专栏与知识地图
 
 - 提交 feat: add article series and interactive knowledge map。app/articles 的列表、专栏和地图共用公开文章，详情页按专栏顺序展示上下篇。app/_data/series.json 提供初始章节。app/admin/Writer.jsx、SeriesPanel.jsx 和 series-panel.css 提供专栏与章节编辑。lib/content.js、lib/site-api.js 在发布后刷新公开目录。私有服务单独发布，沿用已登录的编辑接口，按版本和公开文章清单校验，撤回时隐藏对应章节。
