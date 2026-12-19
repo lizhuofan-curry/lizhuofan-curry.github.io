@@ -5,7 +5,7 @@ import { Portrait } from "./Portrait";
 import { Identity } from "./Identity";
 import { Navigation } from "./Navigation";
 import { MagnifyingGlass } from "@phosphor-icons/react";
-import { searchItems } from "../_data/search";
+
 import { ThemeToggle } from "./ThemeToggle";
 import { Icon } from "./Icon";
 
@@ -15,25 +15,31 @@ export function Search() {
     triggerRef = useRef(null),
     previousFocus = useRef(null);
   const [query, setQuery] = useState("");
-  const [index,setIndex]=useState(searchItems);
+  const [status, setStatus] = useState("");
+  const [index, setIndex] = useState([]);
   const normalized = query.trim().toLocaleLowerCase();
   const results = normalized
     ? index.filter((item) =>
         [item.title, item.description, ...item.tags, ...item.keywords]
           .join(" ")
           .toLocaleLowerCase()
-          .includes(normalized),
+          .includes(normalized)
       )
     : index.filter((item) => !item.archived);
   function open() {
     previousFocus.current =
-      document.activeElement === document.body
-        ? triggerRef.current
-        : document.activeElement;
+      document.activeElement === document.body ? triggerRef.current : document.activeElement;
     dialogRef.current?.showModal();
-    fetch("/api/search?index=1",{cache:"no-store"}).then(res=>res.json()).then(result=>{
-      if(Array.isArray(result.items))setIndex([...result.items,...searchItems.filter(item=>item.type!=="文章")]);
-    }).catch(()=>{});
+    setStatus("正在读取公开目录…");
+    setIndex([]);
+    fetch("/api/search?index=1", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((result) => {
+        if (!Array.isArray(result.items)) throw Error();
+        setIndex(result.items);
+        setStatus("");
+      })
+      .catch(() => setStatus("目录暂时不可用，请稍后重新打开搜索。"));
     document.body.style.overflow = "hidden";
     inputRef.current?.focus();
   }
@@ -87,11 +93,7 @@ export function Search() {
         <div className="search-inner">
           <div className="dialog-heading">
             <h2 id="search-heading">搜索文章与项目</h2>
-            <button
-              className="icon-button"
-              aria-label="关闭搜索"
-              onClick={close}
-            >
+            <button className="icon-button" aria-label="关闭搜索" onClick={close}>
               <Icon name="close" />
             </button>
           </div>
@@ -107,7 +109,7 @@ export function Search() {
             />
           </label>
           <p className="search-hint" aria-live="polite">
-            {normalized ? `找到 ${results.length} 项内容` : "推荐内容"}
+            {status || (normalized ? `找到 ${results.length} 项内容` : "推荐内容")}
           </p>
           <div className="search-results">
             {results.map((item) => (
@@ -118,7 +120,7 @@ export function Search() {
               </a>
             ))}
           </div>
-          {!results.length && (
+          {!status && !results.length && (
             <div className="empty-state">
               <Icon name="search" size={30} />
               <h3>暂时没有找到</h3>

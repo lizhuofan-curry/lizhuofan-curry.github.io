@@ -747,3 +747,9 @@ body:has(.home) .footer {
   .blog .archive a > span:first-child { max-width: calc(100% - 26px); }
   .entry .meta .counts { flex-basis: 100%; }
 }
+.blog .notice{flex-wrap:wrap;gap:10px}
+.note-filter{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%}
+.note-filter :is(select,button),.pin{color:var(--accent);background:var(--wash);border:0;border-radius:12px;padding:6px 9px;font-size:14px;max-width:150px;cursor:pointer}
+.pin{vertical-align:middle;margin-right:9px;white-space:nowrap}
+.note-cover{width:100%;height:auto;margin-block:18px;border-radius:16px}
+@media(max-width:650px){.note-filter{width:100%;margin:0}.note-filter select{max-width:36%;padding:6px 2px}}

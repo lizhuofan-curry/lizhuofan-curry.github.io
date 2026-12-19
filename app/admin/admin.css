@@ -229,7 +229,7 @@
   top: 103%;
   font-size: 12px;
 }
-.rank button,
+.rank > button,
 .rank-labels {
   border-radius: 8px;
   width: 100%;
@@ -240,11 +240,11 @@
   font-size: 14px;
   text-align: left;
 }
-.rank button:hover,
-.rank button[aria-pressed="true"] {
+.rank > button:hover,
+.rank > button[aria-pressed="true"] {
   background: var(--wash);
 }
-.rank button > span {
+.rank > button > span {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -365,14 +365,14 @@
   margin-block: 7px 2px;
   color: var(--muted);
 }
-.rank-labels span:not(:first-child), .rank button b {
+.rank-labels span:not(:first-child), .rank > button b {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.rank button b:last-of-type { color: var(--accent); }
+.rank > button b:last-of-type { color: var(--accent); }
 @media (max-width: 510px) {
-  .rank button, .rank-labels { font-size: 13px; column-gap: 6px; padding-inline: 2px; }
-  .rank button > span { white-space: normal; }
+  .rank > button, .rank-labels { font-size: 13px; column-gap: 6px; padding-inline: 2px; }
+  .rank > button > span { white-space: normal; }
 }
 .writer { display:grid; grid-template-columns:minmax(0,1fr);gap:16px; }
 .writer-head,.writer-list button,.writer-tabs,.writer button,.writer-actions,.format-tools { display:flex; align-items:center; gap:8px; }
@@ -428,3 +428,47 @@
 .writer .writer-list strong{overflow-wrap:anywhere}
 .writer .writer-tabs{flex-wrap:wrap;justify-content:center}
 @media(max-width:520px){.writer .writer-tabs button{padding:8px 10px;font-size:13px}}
+.admin .studio-link,.list-controls select,.writer .schedule .button{padding:11px 15px;border-radius:14px;color:var(--accent);background:var(--surface);font-weight:600}
+.admin .list-controls select,.writer .schedule .button{background:var(--wash)}
+.admin .studio-link:hover{box-shadow:inset 0 0 0 2px var(--rim)}
+.sources{grid-column:1/-1}
+.source-row{display:grid;grid-template-columns:6em 1fr 8em;gap:10px;align-items:center;margin:14px 0}
+.source-row strong{text-align:right;font-size:14px}
+.admin progress{width:100%;min-width:0;accent-color:var(--accent);height:12px}
+.writer .check,.list-controls,.asset-info,.writer .schedule,.note-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.writer .schedule{align-items:end}
+.writer .schedule label{max-width:100%}
+.writer .check input{width:18px;height:18px;accent-color:var(--accent)}
+.writer .cover-preview{width:100%;height:auto;border-radius:14px;display:block;margin:10px 0}
+.cover-box .cover-preview{max-width:380px}
+.asset-info,.list-controls{padding-block:12px}
+.asset-info progress{flex:1;min-width:90px}
+.writer .media .primary{display:flex;align-items:center;cursor:pointer;position:relative}
+.writer .media .primary:focus-within{outline:2px solid var(--accent);outline-offset:4px}
+.assets,.project-fields,.crop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:16px}
+.project-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.project-fields label:last-child{grid-column:1/-1}
+.assets article{border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:8px;align-content:start}
+.assets img{display:block;width:100%;border-radius:10px;object-fit:contain;background:var(--wash);height:132px}
+.assets details small,.note-row strong,.note-row small{display:block}
+.assets summary{cursor:pointer;font-size:14px}
+.studio-empty{padding:50px 0;text-align:center;color:var(--soft)}
+.crop{grid-template-columns:1.6fr 1fr;margin-top:18px;align-items:center}
+.crop canvas{width:100%;min-width:0;border-radius:14px}
+.crop input[type=range]{padding:0;margin-bottom:12px;accent-color:var(--accent)}
+.note-row{border-top:1px solid var(--line);flex-wrap:nowrap}
+.note-row button:first-child{flex:1;min-width:0}
+.note-row button:last-child{width:auto;font-size:13px;font-weight:400;color:var(--soft)}
+.note-row span small{margin-top:4px;white-space:normal}
+@media(max-width:680px){
+ .crop,.project-fields{grid-template-columns:minmax(0,1fr)}
+ .note-row{flex-wrap:wrap;gap:0}
+ .note-row button:first-child{flex-basis:100%;gap:5px;padding-bottom:0}
+ .note-row button:last-child{padding:6px 0 12px}
+ .source-row{font-size:13px;grid-template-columns:5.5em 1fr 7em;gap:6px}
+ .source-row strong{font-size:12px}
+ .admin .studio-link,.admin-filter .primary{padding:10px;font-size:13px}
+ .writer .schedule input{min-width:0;max-width:100%}
+}
+.trend-summary{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;margin:14px 0;padding:13px;border-radius:14px;background:var(--wash);font-size:14px}
+.trend-summary b{color:var(--accent)}

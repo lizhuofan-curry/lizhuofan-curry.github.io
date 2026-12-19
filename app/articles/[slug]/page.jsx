@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ArticleMeta } from "../../_components/ArticleMeta";
 import { Discussion } from "../../_components/Community";
 import { Lightbulb } from "@phosphor-icons/react/ssr";
@@ -73,6 +74,16 @@ export default async function ArticlePage({ params }) {
                 <p>{article.summary || article.description}</p>
               </div>
             </header>
+            {article.cover && (
+              <Image
+                className="note-cover"
+                src={article.cover}
+                width={1280}
+                height={720}
+                unoptimized
+                alt=""
+              />
+            )}
             <div className="prose" id="article-body" tabIndex={-1}>
               {LocalContent ? <LocalContent /> : <MarkdownArticle>{article.body}</MarkdownArticle>}
             </div>

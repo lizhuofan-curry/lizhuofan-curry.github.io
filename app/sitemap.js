@@ -1,10 +1,11 @@
 export const dynamic="force-dynamic";
 import { getPublishedArticles } from "../lib/content";
 import { siteConfig } from "./_data/site";
-import { projects } from "./_data/site-data";
+import { getPublishedProjects } from "../lib/content";
 
 export default async function sitemap() {
   const articles = await getPublishedArticles();
+  const projects=await getPublishedProjects();
   const paths = [
     "",
     "/articles",

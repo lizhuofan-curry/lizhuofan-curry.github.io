@@ -14,6 +14,7 @@ import {
   ArrowCounterClockwise,
   House,
 } from "@phosphor-icons/react";
+import { Media, Projects } from "./Studio";
 import Writer from "./Writer";
 import { DocumentLink } from "../_components/DocumentLink";
 import { ThemeToggle } from "../_components/ThemeToggle";
@@ -39,6 +40,8 @@ function Trend({ data, range, setRange }) {
     day < data.first ? null : sum(posts.map((p) => p.history.at(i - range)))
   );
   const peak = Math.max(1, ...history);
+  const tracked = history.filter((n) => n !== null);
+  const best = history.indexOf(peak);
   const active = days.includes(show) ? days.indexOf(show) : range - 1;
   const status = (i) =>
     days[i].slice(5).replace("-", "/") +
@@ -83,6 +86,16 @@ function Trend({ data, range, setRange }) {
           </button>
         ))}
       </div>
+      <div className="trend-summary">
+        <span>
+          日均 <b>{tracked.length ? (sum(tracked) / tracked.length).toFixed(1) : "—"}</b>
+        </span>
+        <span>
+          最高 <b>{best < 0 ? "—" : days[best].slice(5) + " · " + peak + " 次"}</b>
+        </span>
+      </div>
+      <small>日均只计算有统计的日期，含今天。</small>
+      <br />
       <small>北京时间 · 从 {data.first} 开始记录每日数据</small>
     </section>
   );
@@ -90,7 +103,29 @@ function Trend({ data, range, setRange }) {
 
 function Overview({ data, select }) {
   const [range, setRange] = useState(7);
-  const sorted = [...data.posts].sort((a, b) => b.views - a.views);
+  const [all, setAll] = useState(false);
+  const sorted = data.posts
+    .map((p) => ({ ...p, views: all ? p.views : sum(p.history.slice(-range)) }))
+    .sort((a, b) => b.views - a.views);
+  const total = sum(
+    data.posts
+      .filter((p) => !data.slug || p.slug === data.slug)
+      .map((p) => sum(p.history.slice(-range)))
+  );
+  const names = {
+    internal: "站内跳转",
+    github: "GitHub",
+    social: "社交平台",
+    search: "搜索引擎",
+    external: "其他外链",
+    direct: "直接或未知",
+    old: "历史未记录",
+  };
+  const counts = {};
+  for (const row of data.sources || [])
+    if (row.day >= data.days.at(-range)) counts[row.kind] = (counts[row.kind] || 0) + row.views;
+  const old = total - sum(Object.values(counts));
+  if (old > 0) counts.old = old;
   const peak = Math.max(1, sorted[0]?.views || 0);
   return (
     <div className="overview">
@@ -99,14 +134,21 @@ function Overview({ data, select }) {
         <div className="panel-head">
           <h2>
             <Eye />
-            文章统计
+            {all ? "文章统计" : "热门文章"}
           </h2>
-          <small>按累计阅读排序</small>
+          <div className="switches">
+            <button aria-pressed={!all} onClick={() => setAll(false)}>
+              近 {range} 天
+            </button>
+            <button aria-pressed={all} onClick={() => setAll(true)}>
+              累计
+            </button>
+          </div>
         </div>
         <div className="rank-labels">
           <span>文章</span>
           <span>阅读</span>
-          <span>公开评论</span>
+          <span>累计评论</span>
         </div>
         {sorted.map((post) => (
           <button
@@ -115,7 +157,7 @@ function Overview({ data, select }) {
             aria-pressed={post.slug === data.slug}
           >
             <span>{post.title}</span>
-            <b title="累计阅读">
+            <b title={all ? "累计阅读" : "时段阅读"}>
               <span className="sr-only">阅读 </span>
               {post.views}
             </b>
@@ -128,6 +170,30 @@ function Overview({ data, select }) {
             </i>
           </button>
         ))}
+      </section>
+      <section className="admin-panel sources">
+        <div className="panel-head">
+          <h2>阅读来源</h2>
+          <small>
+            近 {range} 天 · {total} 次阅读
+          </small>
+        </div>
+        {total ? (
+          Object.entries(counts)
+            .sort((a, b) => b[1] - a[1])
+            .map(([key, n]) => (
+              <div key={key} className="source-row">
+                <span>{names[key]}</span>
+                <progress aria-label={names[key]} value={n} max={total} />
+                <strong>
+                  {n} 次 · {Math.round((n * 100) / total)}%
+                </strong>
+              </div>
+            ))
+        ) : (
+          <p>这段时间暂无阅读记录。</p>
+        )}
+        <small>按进入文章时的来源分类，未提供来源的访问计入「直接或未知」。</small>
       </section>
     </div>
   );
@@ -231,6 +297,17 @@ export default function Console() {
         <DocumentLink href="/">返回小屋</DocumentLink>
       </div>
     );
+  const closeStudio = () => {
+    setWriting(false);
+    load({ ...query, slug: "", page: 1 });
+  };
+  if (writing === "projects") return <Projects api={api} onClose={closeStudio} />;
+  if (writing === "media")
+    return (
+      <div className="writer">
+        <Media api={api} onClose={closeStudio} />
+      </div>
+    );
   if (writing)
     return (
       <Writer
@@ -280,6 +357,12 @@ export default function Console() {
       <div className="admin-filter">
         <button className="button primary" onClick={() => setWriting(true)}>
           文章管理
+        </button>
+        <button className="studio-link" onClick={() => setWriting("projects")}>
+          项目管理
+        </button>
+        <button className="studio-link" onClick={() => setWriting("media")}>
+          图片素材库
         </button>
         <select
           aria-label="筛选文章"

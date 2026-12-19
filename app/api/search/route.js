@@ -1,22 +1,34 @@
 export const dynamic = "force-dynamic";
-import { projects } from "../../_data/site-data";
+import { getPublishedProjects } from "../../../lib/content";
 import { getPublishedArticles } from "../../../lib/content";
 
 export async function GET(request) {
   const query = new URL(request.url).searchParams.get("q")?.trim().toLowerCase() || "";
+  const projects = await getPublishedProjects();
   const articles = await getPublishedArticles();
   if (new URL(request.url).searchParams.get("index") === "1") {
     return Response.json(
       {
-        items: articles.map(({ slug, title, tags, description, keywords = [], archived }) => ({
-          type: "文章",
-          title,
-          description,
-          tags,
-          keywords,
-          archived,
-          href: "/articles/" + slug,
-        })),
+        items: [
+          ...articles.map(({ slug, title, tags, description, keywords = [], archived }) => ({
+            type: "文章",
+            title,
+            description,
+            tags,
+            keywords,
+            archived,
+            href: "/articles/" + slug,
+          })),
+          ...projects.map((p) => ({
+            type: "项目",
+            title: p.title,
+            description: p.summary,
+            tags: [p.category, ...p.tags],
+            keywords: [p.eyebrow, p.question, p.role].filter(Boolean),
+            archived: p.archived,
+            href: "/projects/" + p.slug,
+          })),
+        ],
       },
       { headers: { "Cache-Control": "no-store" } }
     );

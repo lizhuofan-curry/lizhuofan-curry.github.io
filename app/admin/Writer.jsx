@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Cover, Media, chinaTime } from "./Studio";
 import { compress } from "./image";
 import dynamic from "next/dynamic";
 import {
@@ -35,6 +36,8 @@ function storeLocal(key, doc) {
   }
 }
 const prompts = {
+  cancel: "取消定时发布并保留草稿？",
+  schedule: "按所选北京时间发布当前内容？确认后需先取消定时才能修改。",
   restore: "将此版本恢复为草稿？当前草稿会保留在历史中，公开正文不变。",
   publish: "确认发布当前内容？访客将能看到这篇文章。",
   withdraw: "从网站撤回这篇文章并保留为草稿？",
@@ -48,7 +51,45 @@ export default function Writer({ api, onClose }) {
     [busy, setBusy] = useState(false),
     [msg, setMsg] = useState(""),
     [error, setError] = useState("");
+  const [media, setMedia] = useState(""),
+    [due, setDue] = useState(""),
+    [filter, setFilter] = useState("all"),
+    [category, setCategory] = useState(""),
+    [tag, setTag] = useState("");
   const ref = useRef(null);
+  const visible = (items || []).filter(
+    (a) =>
+      (filter === "trash"
+        ? a.deleted
+        : !a.deleted &&
+          (filter === "all" ||
+            (filter === "scheduled" && a.due) ||
+            (filter === "draft" && a.hasDraft) ||
+            (filter === "live" && a.live))) &&
+      (!category || category === a.category) &&
+      (!tag || a.tags.includes(tag))
+  );
+  function recycle(item) {
+    if (
+      !confirm(
+        item.deleted
+          ? item.live
+            ? "恢复文章并重新公开原发布版本？"
+            : "恢复草稿？"
+          : "移入回收站并取消定时？原链接和统计会保留。"
+      )
+    )
+      return;
+    run(async () => {
+      await call(
+        {},
+        { action: item.deleted ? "untrash" : "trash", slug: item.slug, version: item.version }
+      );
+      setItems((await call()).items);
+      setMsg(item.deleted ? "已恢复" : "已移入回收站");
+    });
+  }
+  const selection = useRef({});
   const file = useRef(null),
     change = useRef(0),
     localKey = useRef("");
@@ -135,6 +176,8 @@ export default function Writer({ api, onClose }) {
     if (dirty && doc) storeLocal(localKey.current, doc);
   }, [dirty, doc]);
   function show(r, stay = false) {
+    setDue("");
+    setMedia("");
     setPast(null);
     setHistory(null);
     setRecoveries(pending());
@@ -209,7 +252,9 @@ export default function Writer({ api, onClose }) {
       } catch (e) {
         if (e.status !== 404) throw e;
       }
-      const copy = current && (item.create || current.version !== item.version);
+      const copy =
+        current &&
+        (current.deleted || current.due || item.create || current.version !== item.version);
       const draft = !current || copy ? { create: true, version: 0 } : current;
       draft.page = {
         ...item.page,
@@ -226,6 +271,8 @@ export default function Writer({ api, onClose }) {
     if (["draft", "publish"].includes(action) && !page.title.trim())
       return setError("请填写标题。");
     if (action === "publish" && !page.body.trim()) return setError("请填写正文。");
+    const time = Date.parse(due + ":00+08:00");
+    if (action === "schedule" && !Number.isFinite(time)) return setError("请选择未来的北京时间。");
     if (prompts[action] && !window.confirm(prompts[action])) return;
     run(async () => {
       const { slug, title, tags, body, category, summary } = page;
@@ -234,6 +281,9 @@ export default function Writer({ api, onClose }) {
         {
           action,
           revision,
+          due: action === "schedule" ? time : undefined,
+          cover: page.cover,
+          pinned: page.pinned,
           version: doc.version,
           create: !!doc.create,
           slug,
@@ -258,6 +308,8 @@ export default function Writer({ api, onClose }) {
           draft: "草稿已保存",
           discard: "已恢复原文",
           withdraw: "已撤回并保留草稿",
+          schedule: "已设置定时发布",
+          cancel: "已取消定时",
         }[action]
       );
     });
@@ -273,6 +325,27 @@ export default function Writer({ api, onClose }) {
       el.setSelectionRange(a + before.length, a + before.length + word.length);
     });
   }
+  if (media)
+    return (
+      <div className="writer">
+        <Media
+          api={api}
+          mode={media}
+          onClose={() => setMedia("")}
+          onPick={(url) => {
+            if (media === "cover") update("cover", url);
+            else {
+              const { start, end } = selection.current;
+              update(
+                "body",
+                page.body.slice(0, start) + "\n\n![图片](" + url + ")\n\n" + page.body.slice(end)
+              );
+            }
+            setMedia("");
+          }}
+        />
+      </div>
+    );
   return (
     <div className="writer">
       <div className="admin-panel writer-head">
@@ -337,16 +410,69 @@ export default function Writer({ api, onClose }) {
             </div>
           ))}
           {!items && !error && <p>正在加载文章…</p>}
-          {items?.map((item) => (
-            <button
-              key={item.slug}
-              disabled={locked}
-              onClick={() => run(async () => show(await call({ slug: item.slug })))}
+          <div className="list-controls">
+            <select
+              aria-label="文章状态"
+              value={filter}
+              onChange={(e) => {
+                setFilter(e.target.value);
+                setCategory("");
+                setTag("");
+              }}
             >
-              <strong>{item.title}</strong>
-              <small>{item.hasDraft ? (item.live ? "有新草稿" : "草稿") : "已发布"}</small>
-              <NotePencil />
-            </button>
+              <option value="all">全部文章</option>
+              <option value="live">已发布</option>
+              <option value="draft">含草稿</option>
+              <option value="scheduled">定时发布</option>
+              <option value="trash">回收站</option>
+            </select>
+            <select
+              aria-label="分类筛选"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
+              <option value="">全部分类</option>
+              {[...new Set(items?.map((i) => i.category))].map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+            <select aria-label="标签筛选" value={tag} onChange={(e) => setTag(e.target.value)}>
+              <option value="">全部标签</option>
+              {[...new Set(items?.flatMap((i) => i.tags))].map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+            <small>{visible.length} 篇</small>
+          </div>
+          {msg && <p role="status">{msg}</p>}
+          {items && !visible.length && <p className="studio-empty">这里还没有文章。</p>}
+          {visible.map((item) => (
+            <div className="note-row" key={item.slug}>
+              <button
+                disabled={locked || !!item.deleted}
+                onClick={() => run(async () => show(await call({ slug: item.slug })))}
+              >
+                <span>
+                  <strong>
+                    {item.pinned ? "置顶 · " : ""}
+                    {item.title}
+                  </strong>
+                  <small>
+                    {item.category}
+                    {item.due
+                      ? " · " + chinaTime(item.due) + " 定时发布（北京时间）"
+                      : item.deleted
+                        ? " · " + chinaTime(item.deleted) + " 移入回收站"
+                        : ""}
+                  </small>
+                </span>
+                <small>{item.hasDraft ? (item.live ? "有新草稿" : "草稿") : "已发布"}</small>
+                {!item.deleted && <NotePencil />}
+              </button>
+              <button disabled={locked} onClick={() => recycle(item)}>
+                {item.deleted ? "恢复文章" : "移入回收站"}
+              </button>
+            </div>
           ))}
         </section>
       ) : (
@@ -377,7 +503,7 @@ export default function Writer({ api, onClose }) {
                 <Eye />
                 预览
               </button>
-              {!doc.create && (
+              {!doc.create && !doc.due && (
                 <button
                   aria-pressed={!!history}
                   disabled={locked || dirty}
@@ -444,13 +570,14 @@ export default function Writer({ api, onClose }) {
                   {page.category} · 约{" "}
                   {Math.max(1, Math.ceil(page.body.replace(/\s/g, "").length / 400))} 分钟
                 </p>
+                <Cover url={page.cover} />
                 {page.summary && <div className="article-summary">{page.summary}</div>}
                 <div className="prose">
                   <Preview preview>{page.body || "还没有正文。"}</Preview>
                 </div>
               </article>
             ) : (
-              <fieldset disabled={busy}>
+              <fieldset disabled={busy || !!doc.due}>
                 <label>
                   标题
                   <input
@@ -502,6 +629,23 @@ export default function Writer({ api, onClose }) {
                     onChange={(e) => update("summary", e.target.value)}
                   />
                 </label>
+                <div className="cover-box">
+                  <Cover url={page.cover} />
+                  <div className="format-tools">
+                    <button onClick={() => setMedia("cover")}>
+                      {page.cover ? "更换封面" : "设置封面"}
+                    </button>
+                    {page.cover && <button onClick={() => update("cover", "")}>移除封面</button>}
+                    <label className="check">
+                      <input
+                        type="checkbox"
+                        checked={!!page.pinned}
+                        onChange={(e) => update("pinned", e.target.checked)}
+                      />
+                      发布后置顶
+                    </label>
+                  </div>
+                </div>
                 <div className="format-tools">
                   <strong>正文</strong>
                   <button onClick={() => insert("\n## ", "\n", "小标题")}>小标题</button>
@@ -520,6 +664,17 @@ export default function Writer({ api, onClose }) {
                   />
                   <button disabled={locked} onClick={() => file.current.click()}>
                     上传图片
+                  </button>
+                  <button
+                    onClick={() => {
+                      selection.current = {
+                        start: ref.current.selectionStart,
+                        end: ref.current.selectionEnd,
+                      };
+                      setMedia("body");
+                    }}
+                  >
+                    素材库
                   </button>
                   <small>{page.body.length} / 50000</small>
                 </div>
@@ -548,8 +703,56 @@ export default function Writer({ api, onClose }) {
             )}
           </section>
           {!history && (
+            <div className="admin-panel schedule">
+              {doc.due ? (
+                <>
+                  <strong>定时发布 · {chinaTime(doc.due)} 北京时间</strong>
+                  <button className="button" disabled={locked} onClick={() => save("cancel")}>
+                    取消定时
+                  </button>
+                  <small>发布后返回列表重新打开即可继续编辑。</small>
+                  <span role="status">{msg}</span>
+                </>
+              ) : (
+                <>
+                  <label>
+                    发布时间（北京时间）
+                    <input
+                      type="datetime-local"
+                      value={due}
+                      onChange={(e) => setDue(e.target.value)}
+                    />
+                  </label>
+                  <button
+                    className="button"
+                    disabled={locked || !due}
+                    onClick={() => save("schedule")}
+                  >
+                    定时发布
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+          {!history && !doc.due && (
             <div className="admin-panel writer-actions">
-              {doc.hasDraft && (doc.live || doc.canDiscard) && (
+              {!doc.live && !doc.create && (
+                <button
+                  disabled={locked || dirty}
+                  onClick={() => {
+                    if (confirm("将这篇草稿移入回收站？"))
+                      run(async () => {
+                        await call({}, { action: "trash", slug: page.slug, version: doc.version });
+                        setItems((await call()).items);
+                        show(null);
+                        setMsg("已移入回收站");
+                      });
+                  }}
+                >
+                  移入回收站
+                </button>
+              )}
+              {doc.hasDraft && doc.live && (
                 <button disabled={locked} onClick={() => save("discard")}>
                   删除草稿
                 </button>

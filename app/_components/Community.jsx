@@ -73,7 +73,11 @@ export function Discussion({ slug, children }) {
       timer = setTimeout(async () => {
         read = true;
         try {
-          const { views } = await request(endpoint, { action: "read", slug });
+          const { views } = await request(endpoint, {
+            action: "read",
+            slug,
+            source: readingSource(),
+          });
           if (active) setData((prev) => (prev ? { ...prev, views } : prev));
         } catch {
           read = false;
@@ -195,4 +199,24 @@ export function Discussion({ slug, children }) {
       )}
     </Stats.Provider>
   );
+}
+
+function readingSource() {
+  if (!document.referrer) return "direct";
+  const { hostname, origin } = new URL(document.referrer);
+  if (origin === location.origin) return "internal";
+  if (/(^|\.)github\.com$/.test(hostname)) return "github";
+  if (
+    /(^|\.)(google\.(com|com\.hk|co\.jp|co\.uk)|bing\.com|baidu\.com|duckduckgo\.com|sogou\.com)$/.test(
+      hostname
+    )
+  )
+    return "search";
+  if (
+    /(^|\.)(weixin\.qq\.com|zhihu\.com|x\.com|twitter\.com|bilibili\.com|weibo\.com|xiaohongshu\.com)$/.test(
+      hostname
+    )
+  )
+    return "social";
+  return "external";
 }

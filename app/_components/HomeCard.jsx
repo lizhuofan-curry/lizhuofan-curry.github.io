@@ -7,7 +7,7 @@ import { Clock } from "./Clock";
 import { PaletteToggle, ThemeToggle } from "./ThemeToggle";
 import { Search } from "./SiteHeader";
 import { siteConfig } from "../_data/site";
-import { articles } from "../_data/articles";
+
 export function HomeCard() {
   return (
     <div className="calling-card">
@@ -37,12 +37,7 @@ export function HomeCard() {
         <a
           className="tool"
           aria-label="随机读一篇"
-          href={"/articles/" + articles[0].slug}
-          onClick={(event) => {
-            event.currentTarget.href =
-              "/articles/" +
-              articles[Math.floor(Math.random() * articles.length)].slug;
-          }}
+          href="/random"
         >
           <DiceFive weight="regular" />
           <span className="tip">随机读一篇</span>

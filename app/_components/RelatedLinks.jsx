@@ -1,10 +1,8 @@
-import { articles } from "../_data/articles";
-import { projects } from "../_data/site-data";
+import { getPublishedArticles, getPublishedProjects } from "../../lib/content";
 
 // —— 跨类型相关推荐（服务端组件，纯函数，无客户端状态）——
 // kind: "article" | "project"，current: 当前条目对象。
-// 只做跨类型推荐：文章页推荐项目，项目页推荐文章；
-// 候选池天然不含自身，因此无需额外排除。
+// 文章还会匹配同分类或共享标签的笔记，排除当前文章。
 
 const EVIDENCE_EXACT_MATCH = 4;
 const EVIDENCE_PREFIX_MATCH = 3;
@@ -72,9 +70,10 @@ function compareCandidates(a, b) {
   return a.item.slug.localeCompare(b.item.slug);
 }
 
-export function RelatedLinks({ current, kind }) {
+export async function RelatedLinks({ current, kind }) {
   if (!current) return null;
 
+  const [articles, projects] = await Promise.all([getPublishedArticles(), getPublishedProjects()]);
   const related =
     kind === "article"
       ? projects
@@ -90,6 +89,15 @@ export function RelatedLinks({ current, kind }) {
           .sort(compareCandidates)
           .slice(0, MAX_RESULTS);
 
+  if (kind === "article") {
+    const similar = articles
+      .filter((a) => a.slug !== current.slug && (!a.archived || current.archived))
+      .map((item) => ({ ...scorePair(current, item), item, kind: "article" }))
+      .filter((a) => a.score > 0);
+    related.push(...similar);
+    related.sort(compareCandidates);
+    related.splice(MAX_RESULTS);
+  }
   if (related.length === 0) return null;
 
   return (
