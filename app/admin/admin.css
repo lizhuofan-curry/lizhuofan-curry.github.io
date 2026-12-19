@@ -50,6 +50,26 @@
 .gate input {
   font-size: 16px;
 }
+.gate .device-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  text-align: left;
+  font-size: 13px;
+}
+.gate .device-option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+.gate .device-option button {
+  color: var(--accent);
+  margin-left: auto;
+  font-weight: 600;
+}
 .admin h1,
 .admin h2,
 .admin a,

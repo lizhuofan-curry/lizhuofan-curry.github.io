@@ -203,6 +203,7 @@ function Overview({ data, select }) {
 
 export default function Console() {
   const [writing, setWriting] = useState(false);
+  const [remembered, setRemembered] = useState(false);
   const [signed, setSigned] = useState(null);
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -216,7 +217,11 @@ export default function Console() {
     setError("");
     setMessage("");
     try {
-      if (payload) await api({}, payload);
+      if (payload) {
+        const reply = await api({}, payload);
+        if (n !== version.current) return;
+        if (typeof reply.remembered === "boolean") setRemembered(reply.remembered);
+      }
       if (payload?.action === "logout") {
         setSigned(false);
         setData(null);
@@ -225,12 +230,14 @@ export default function Console() {
       }
       const result = await api(q);
       if (n !== version.current) return;
+      setRemembered(!!result.remembered);
       setData(result);
       setQuery({ ...q, page: result.page });
       setSigned(true);
       setMessage(notice);
     } catch (e) {
       if (n !== version.current) return;
+      if (typeof e.remembered === "boolean") setRemembered(e.remembered);
       if (e.status === 401 || e.status === 404) {
         setSigned(false);
         setData(null);
@@ -270,9 +277,9 @@ export default function Console() {
   }, []);
   const login = (e) => {
     e.preventDefault();
-    const key = new FormData(e.currentTarget).get("key");
+    const form = new FormData(e.currentTarget);
     e.currentTarget.reset();
-    load(query, { action: "login", key });
+    load(query, { action: "login", key: form.get("key"), trust: form.has("trust") });
   };
   if (!signed || !data)
     return (
@@ -291,9 +298,26 @@ export default function Console() {
                 autoComplete="current-password"
                 required
                 maxLength={128}
-                placeholder="输入管理口令"
+                placeholder={remembered ? "六位口令或原长口令" : "输入原长口令"}
               />
             </label>
+            {remembered ? (
+              <div className="device-option">
+                <span>已信任此浏览器</span>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => load(query, { action: "logout", forget: true })}
+                >
+                  取消信任
+                </button>
+              </div>
+            ) : (
+              <label className="device-option">
+                <input type="checkbox" name="trust" />
+                信任此浏览器 30 天，可用六位口令
+              </label>
+            )}
             <button className="button primary" disabled={busy}>
               <LockKey />
               {busy ? "正在验证…" : "进入后台"}

@@ -1,3 +1,7 @@
+# 2026-12-19 · 受信浏览器登录
+
+- 提交 feat: support opt-in trusted browser sign-in。app/admin/Console.jsx 和 admin.css 增加独立的浏览器信任选项及撤销入口。lib/site-api.js 和 lib/site-request.js 将登录会话与受信凭据分开，主备管理入口共用同一验证规则。登录校验和失败计数保留在私有后端。
+
 # 2026-12-19 · 运维中心与文章加载
 
 - 提交 feat: add private operations dashboard and coalesce public article reads。app/admin/Console.jsx、Operations.jsx 和 operations.css 增加登录后的主机指标、快照校验、线路历史、手动测速和异常提示。运维服务与采集器独立部署。
