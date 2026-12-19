@@ -354,3 +354,38 @@ body:has(.home) .footer {
 .latest-moment :is(b,svg) {flex:none;color:var(--accent)}
 .latest-moment span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:14em}
 @media(max-width:480px),(max-height:680px){.home .latest-moment {margin-top:0}}
+
+/* Reserve a footer row on short screens. Long announcements can extend the page. */
+@media (max-height: 690px) {
+  .home {
+    padding-block: 18px 78px;
+    min-height: 100svh;
+  }
+  .home .calling-card {padding-block: 13px 23px}
+  .home .menu {margin-bottom: 10px}
+  .home .portrait {width: min(60%, clamp(112px, 28svh, 186px)); margin-bottom: 12px}
+  .home .latest-moment {margin-block: 0 10px}
+  .home .identity p {margin-block: 7px 22px}
+  .home .clock {top: 62px}
+  body:has(main.home) > .footer {padding-bottom: 12px}
+  body:has(.home) .signature {font-size: clamp(22px, 5vw, 29px)}
+}
+@media (max-height: 460px) and (min-width: 560px) {
+  .home {padding: 12px 16px 60px}
+  .home .calling-card {
+    width: min(570px,100%);
+    display: grid;
+    grid-template-columns: 32% minmax(0,1fr);
+    align-items: center;
+    padding: 14px;
+  }
+  .home .calling-card > :not(.portrait, .clock) {grid-column: 2}
+  .home .portrait {grid-area: 1 / 1 / 5 / 2; width: 84%; margin: auto}
+  .home .clock {top: 6px; left: 7px; right: auto}
+  .home .clock-info {left: 4px; right: auto}
+  .home .identity p {margin: 4px 0 12px}
+  .home .menu {margin-bottom: 5px}
+  .home .latest-moment {margin-bottom: 5px}
+  .home .actions {gap: 8px}
+  body:has(main.home) > .footer {padding-bottom: 6px}
+}

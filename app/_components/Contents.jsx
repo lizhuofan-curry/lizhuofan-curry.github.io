@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CaretDown, CaretUp } from "@phosphor-icons/react";
 export function Contents({ toc }) {
   const [active, setActive] = useState(""),
@@ -7,6 +7,44 @@ export function Contents({ toc }) {
   const navigation = useRef(null);
   const disclosure = useRef(null);
   const [open, setOpen] = useState(false);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const nav = navigation.current;
+    const panel = nav.parentElement;
+    const mobile = matchMedia("(max-width: 900px)");
+    const viewport = window.visualViewport;
+    function place() {
+      if (!mobile.matches) return;
+      const rect = panel.getBoundingClientRect();
+      const top = viewport?.offsetTop ?? 0;
+      const bottom = top + (viewport?.height ?? innerHeight);
+      const above = rect.top - top - 14;
+      const below = bottom - rect.bottom - 14;
+      const up = below < Math.min(nav.scrollHeight + 2, 360) && above > below;
+      nav.dataset.side = up ? "above" : "below";
+      nav.style.setProperty("--available", Math.max(0, Math.floor(up ? above : below)) + "px");
+    }
+    place();
+    if (mobile.matches) {
+      const current = nav.querySelector("[aria-current]");
+      if (current)
+        nav.scrollTop = current.offsetTop - (nav.clientHeight - current.offsetHeight) / 2;
+    }
+    const size = new ResizeObserver(place);
+    size.observe(panel);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, { passive: true });
+    viewport?.addEventListener("resize", place);
+    viewport?.addEventListener("scroll", place);
+    return () => {
+      size.disconnect();
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place);
+      viewport?.removeEventListener("resize", place);
+      viewport?.removeEventListener("scroll", place);
+    };
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     function outside(e) {

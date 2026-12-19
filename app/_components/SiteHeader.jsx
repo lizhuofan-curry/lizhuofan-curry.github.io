@@ -104,7 +104,7 @@ export function Search() {
               ref={inputRef}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="试试“AI”“问渠”或“Agent”…"
+              placeholder="输入关键词…"
               autoComplete="off"
             />
           </label>
@@ -119,23 +119,23 @@ export function Search() {
                 <p>{item.description}</p>
               </a>
             ))}
+            {!status && !results.length && (
+              <div className="empty-state">
+                <Icon name="search" size={30} />
+                <h3>暂时没有找到</h3>
+                <p>试试更短的关键词，或者重新看看全部内容。</p>
+                <button
+                  className="button secondary"
+                  onClick={() => {
+                    setQuery("");
+                    inputRef.current?.focus();
+                  }}
+                >
+                  清除关键词
+                </button>
+              </div>
+            )}
           </div>
-          {!status && !results.length && (
-            <div className="empty-state">
-              <Icon name="search" size={30} />
-              <h3>暂时没有找到</h3>
-              <p>试试更短的关键词，或者重新看看全部内容。</p>
-              <button
-                className="button secondary"
-                onClick={() => {
-                  setQuery("");
-                  inputRef.current?.focus();
-                }}
-              >
-                清除关键词
-              </button>
-            </div>
-          )}
           <div className="search-bottom">
             搜索本站公开内容{" "}
             <span>

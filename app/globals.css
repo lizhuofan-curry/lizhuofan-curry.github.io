@@ -456,6 +456,8 @@ h3 {
   backdrop-filter: blur(7px);
 }
 .search-inner {
+  text-align: left;
+  overflow-wrap: anywhere;
   padding: 24px;
   display: flex;
   flex-direction: column;
@@ -491,6 +493,10 @@ h3 {
   min-width: 0;
   flex: 1;
 }
+.search-field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
 .search-hint,
 .search-bottom {
   font-size: 13px;
@@ -498,6 +504,8 @@ h3 {
   margin-top: 16px;
 }
 .search-results {
+  min-height: 0;
+  scrollbar-width: thin;
   overflow: auto;
   padding: 7px;
   overscroll-behavior: contain;
@@ -576,4 +584,14 @@ h3 {
   .mast {
     padding-inline: 6px;
   }
+}
+
+@media (max-height: 480px) {
+  .search-dialog, .search-inner {max-height: calc(100dvh - 20px)}
+  .search-inner {padding: 12px 18px}
+  .dialog-heading h2 {font-size: 17px}
+  .search-field {margin-top: 6px; padding: 7px 12px}
+  .search-hint {margin-top: 6px}
+  .search-bottom {display: none}
+  .search-results .empty-state {padding-block: 6px}
 }

@@ -1,3 +1,10 @@
+:root {
+  --panel-time: 0.2s;
+  --route-time: 0.52s;
+}
+@keyframes reveal-panel {
+  from {opacity: 0; transform: translateY(4px) scale(.985)}
+}
 @keyframes drift {
   to {
     transform: translate(14px, -24px) rotate(14deg);
@@ -50,17 +57,17 @@
     view-transition-name: footer;
   }
   .calling-card {
-    animation: pop 0.48s var(--ease);
+    animation: pop var(--route-time) var(--ease);
   }
   ::view-transition-group(identity) {
-    animation-duration: 0.58s;
-    animation-timing-function: cubic-bezier(0.44, 0.04, 0.17, 1);
+    animation-duration: var(--route-time);
+    animation-timing-function: var(--ease);
   }
   .home .portrait,.byline .portrait{view-transition-name:portrait}
   .home .identity,.byline .identity{view-transition-name:signature}
   .menu .nav-pill{view-transition-name:selection}
   ::view-transition-group(portrait),::view-transition-group(signature),::view-transition-group(selection){
-    z-index:5;animation-duration:.58s;animation-timing-function:cubic-bezier(.38,.04,.18,1)
+    z-index:5;animation-duration:var(--route-time);animation-timing-function:var(--ease)
   }
   ::view-transition-old(identity),::view-transition-new(identity){
     height:100%;width:100%;object-fit:cover;object-position:top left;overflow:clip;border-radius:32px;
@@ -74,16 +81,16 @@
     animation: depart 0.2s ease-in both;
   }
   ::view-transition-new(content) {
-    animation: arrive 0.43s 0.26s var(--ease) both;
+    animation: arrive 0.34s 0.18s var(--ease) both;
   }
   ::view-transition-group(content) {
-    animation-duration: 0.45s;
+    animation-duration: var(--route-time);
   }
   ::view-transition-group(background) {
     z-index: 0;
   }
   ::view-transition-group(footer) {
-    animation-duration: 0.56s;
+    animation-duration: var(--route-time);
   }
   ::view-transition-group(identity) {
     z-index: 3;
@@ -92,8 +99,15 @@
   ::view-transition-new(root) {
     animation-duration: 0.18s;
   }
-  .search-dialog[open] {
-    animation: pop 0.25s var(--ease);
+  :is(.search-dialog, .appearance, .moment-lightbox, .gallery)[open] {
+    animation: reveal-panel var(--panel-time) var(--ease);
+  }
+  :root:not([data-motion="off"]) :is(.search-dialog, .appearance, .moment-lightbox, .gallery)[open]::backdrop {
+    animation: fade-in var(--panel-time) var(--ease);
+  }
+  @media (max-width: 900px) {
+    .toc-toggle[aria-expanded=true] ~ nav {animation: reveal-panel var(--panel-time) var(--ease)}
+    .toc-toggle svg {transition: transform var(--panel-time) var(--ease)}
   }
 }
 @media (prefers-reduced-motion: reduce) {

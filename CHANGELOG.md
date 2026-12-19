@@ -1,3 +1,7 @@
+# 2026-12-19 · 全站界面细节
+
+- 提交 fix: refine responsive menus, navigation, search and reading layouts。app/_components/Contents.jsx 和 app/collection.css 根据可视空间定位目录并优化混排标题。app/experience.css 对齐下拉选项。app/_components/SiteHeader.jsx、app/globals.css 改善搜索输入提示及小屏结果。app/home.css 调整短屏名片。app/admin/Console.jsx 和 app/admin/admin.css 统一管理入口。app/motion.css 统一过渡并保留减少动态效果设置。
+
 # 2026-12-19 · 下拉选项与窄屏排版
 
 - 提交 fix: keep dropdowns and card contents within responsive layouts。app/experience.css、app/collection.css、app/admin/admin.css 统一下拉框的箭头间距和选项换行，适配小屏筛选、后台工具栏、文章统计、表格及项目卡片。app/_components/Contents.jsx 将手机端横向目录换成可以收起、键盘操作和滚动的目录，保留桌面目录跟随。

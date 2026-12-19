@@ -14,6 +14,12 @@ import {
   X,
   ArrowCounterClockwise,
   House,
+  Article,
+  Footprints,
+  Flask,
+  Images,
+  UserCircle,
+  Pulse,
 } from "@phosphor-icons/react";
 import { Media, Projects } from "./Studio";
 import Operations, { HealthNotice } from "./Operations";
@@ -393,23 +399,24 @@ export default function Console() {
         </div>
       </header>
       <div className="admin-filter">
-        <button className="button primary" onClick={() => setWriting(true)}>
-          文章管理
-        </button>
-        <button className="studio-link" onClick={() => setWriting("moments")}>动态管理</button>
-        <button className="studio-link" onClick={() => setWriting("projects")}>
-          项目管理
-        </button>
-        <button className="studio-link" onClick={() => setWriting("media")}>
-          图片素材库
-        </button>
-        <button className="studio-link" onClick={() => setWriting("profile")}>首页管理</button>
-        <button className="studio-link" onClick={() => setWriting("presence")}>
-          我的状态
-        </button>
-        <button className="studio-link" onClick={() => setWriting("ops")}>
-          运维中心
-        </button>
+        {[
+          [true, "文章管理", Article],
+          ["moments", "动态管理", Footprints],
+          ["projects", "项目管理", Flask],
+          ["media", "图片素材库", Images],
+          ["profile", "首页管理", House],
+          ["presence", "我的状态", UserCircle],
+          ["ops", "运维中心", Pulse],
+        ].map(([panel, title, Icon]) => (
+          <button
+            key={title}
+            className={panel === true ? "button primary" : "studio-link"}
+            onClick={() => setWriting(panel)}
+          >
+            <Icon aria-hidden="true" />
+            {title}
+          </button>
+        ))}
         <select
           aria-label="筛选文章"
           disabled={busy}
