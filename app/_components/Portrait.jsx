@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { usePresence } from "./Presence";
+import { usePresence, useProfile } from "./Presence";
 const gestures = ["joy", "wink", "shy", "yawn", "music", "basket"];
 const replies = {
   joy: "你好呀！",
@@ -107,8 +107,11 @@ function Props({ mode }) {
 }
 export function Portrait({ mode }) {
   const presence = usePresence();
+  const profile = useProfile();
+  const season = profile?.season || "none";
   const [gesture, setGesture] = useState("");
   const [count, setCount] = useState(0);
+  const surprise = profile?.greeting && count % 3 === 1;
   const ref = useRef(null),
     timer = useRef(null);
   const current =
@@ -180,7 +183,7 @@ export function Portrait({ mode }) {
       data-gesture={gesture}
       type="button"
       ref={ref}
-      aria-label="和 Zhuo 打招呼"
+      aria-label={`和 ${profile?.name || "Zhuo"} 打招呼`}
       onClick={greet}
     >
       <svg
@@ -397,11 +400,46 @@ export function Portrait({ mode }) {
           </g>
         )}
         <Props mode={current} />
+        {season !== "none" && (
+          <g className="season-art" strokeWidth="2" strokeLinejoin="round">
+            {season === "spring" && (
+              <g transform="translate(19 57) rotate(-12)">
+                <path d="M0 -24V-12 M0 15V27" stroke="#d78b31" />
+                <ellipse rx="16" ry="14" fill="#f36756" stroke="#b23f37" />
+                <ellipse rx="8" ry="14" stroke="#ffc76c" />
+                <path d="M-7 -14H7M-7 14H7M-3 19V28M3 19V28" stroke="#eba735" strokeWidth="4" />
+              </g>
+            )}
+            {season === "winter" && (
+              <g stroke="#5388af" fill="#effaff" transform="translate(20 56) rotate(12)">
+                {[0, 60, 120, 180, 240, 300].map((a) => (
+                  <path
+                    key={a}
+                    transform={`rotate(${a})`}
+                    d="M0 0V-18M-5 -14L0 -9L5 -14"
+                    strokeWidth="3"
+                  />
+                ))}
+                <circle r="5" />
+              </g>
+            )}
+            {season === "birthday" && (
+              <g transform="translate(53 30) rotate(-20)">
+                <path d="M-17 11L-3 -23L17 11Q0 17 -17 11Z" fill="#ffc971" />
+                <path d="M-10 0L5 -6M-13 8L10 1" stroke="#e16c79" strokeWidth="4" />
+                <circle cx="-3" cy="-23" r="5" fill="#ff9298" />
+              </g>
+            )}
+            {season === "moon" && (
+              <path fill="#ffd884" stroke="#c98339" d="M29 31A18 18 0 1 0 40 57Q14 60 29 31Z" />
+            )}
+          </g>
+        )}
       </svg>
       <span role="status">
         {happy && (
           <span key={count} className="hello">
-            {replies[gesture]}
+            {surprise ? profile.greeting : replies[gesture]}
           </span>
         )}
       </span>

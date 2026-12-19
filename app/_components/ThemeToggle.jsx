@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { MoonStars, Sun, Palette, X, Check } from "@phosphor-icons/react";
-const palettes = {
+export const palettes = {
   sky: ["晴空", "#6a86cf"],
   mint: ["薄荷", "#4cae9f"],
   peach: ["蜜桃", "#dd8773"],
@@ -18,6 +18,7 @@ function apply(key, value) {
     root.dataset.motion = value;
     window.dispatchEvent(new Event("zhuo-motion"));
   } else root.dataset[key] = value;
+  if(key==="palette") root.dataset.chosen="yes";
   try {
     localStorage.setItem("zhuo-" + key, value);
   } catch {}

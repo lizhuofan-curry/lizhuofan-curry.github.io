@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
-import { usePresence, moods, timeLabel } from "./Presence";
+import { useProfile, usePresence, moods, timeLabel } from "./Presence";
 const format = new Intl.DateTimeFormat("zh-CN", {
   timeZone: "Asia/Shanghai",
   hour: "2-digit",
@@ -9,6 +9,7 @@ const format = new Intl.DateTimeFormat("zh-CN", {
   hour12: false,
 });
 export function Clock() {
+  const name = useProfile()?.name || "Zhuo";
   const presence = usePresence();
   const [icon, label] = moods[presence?.mode || "idle"];
   const [open, setOpen] = useState(false),
@@ -62,14 +63,16 @@ export function Clock() {
         <div className="clock-info">
           {presence ? (
             <>
-              <strong>Zhuo · {label}</strong>
+              <strong>
+                {name} · {label}
+              </strong>
               {presence.message && <span className="personal-message">{presence.message}</span>}
               <small>{timeLabel(presence.updated)} 更新</small>
             </>
           ) : (
             <>
               {" "}
-              <strong>Zhuo 的小屋</strong>
+              <strong>{name} 的小屋</strong>
               <span>
                 {Number(time.slice(0, 2)) < 6
                   ? "夜深了，早点休息"

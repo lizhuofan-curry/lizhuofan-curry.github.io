@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 import { siteRequest } from "../../lib/site-request";
 import { useState, useCallback, useEffect, useRef } from "react";
 import {
@@ -20,6 +21,7 @@ import PresencePanel from "./PresencePanel";
 import Writer from "./Writer";
 import { DocumentLink } from "../_components/DocumentLink";
 import { ThemeToggle } from "../_components/ThemeToggle";
+const Homepage = dynamic(() => import("./Homepage"));
 const labels = { pending: "待审核", approved: "已公开", rejected: "已隐藏" };
 const fmt = new Intl.DateTimeFormat("zh-CN", {
   timeZone: "Asia/Shanghai",
@@ -332,6 +334,7 @@ export default function Console() {
     setWriting(false);
     load({ ...query, slug: "", page: 1 });
   };
+  if (writing === "profile") return <Homepage api={api} onClose={closeStudio} />;
   if (writing === "ops") return <Operations api={api} onClose={closeStudio} onExpired={expired} />;
   if (writing === "presence") return <PresencePanel api={api} onClose={closeStudio} />;
   if (writing === "projects") return <Projects api={api} onClose={closeStudio} />;
@@ -397,6 +400,7 @@ export default function Console() {
         <button className="studio-link" onClick={() => setWriting("media")}>
           图片素材库
         </button>
+        <button className="studio-link" onClick={() => setWriting("profile")}>首页管理</button>
         <button className="studio-link" onClick={() => setWriting("presence")}>
           我的状态
         </button>

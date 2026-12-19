@@ -1,12 +1,12 @@
 "use client";
-import { GithubLogo, EnvelopeSimple, DiceFive } from "@phosphor-icons/react";
+import { DiceFive } from "@phosphor-icons/react";
 import { Navigation } from "./Navigation";
 import { Portrait } from "./Portrait";
 import { Identity } from "./Identity";
 import { Clock } from "./Clock";
 import { PaletteToggle, ThemeToggle } from "./ThemeToggle";
 import { Search } from "./SiteHeader";
-import { siteConfig } from "../_data/site";
+import { Socials, Announcement } from "./Profile";
 
 export function HomeCard() {
   return (
@@ -15,30 +15,10 @@ export function HomeCard() {
       <Clock />
       <Portrait />
       <Identity />
+      <Announcement />
       <div className="actions">
-        <a
-          className="tool"
-          href={siteConfig.github}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="GitHub"
-        >
-          <GithubLogo weight="regular" />
-          <span className="tip">GitHub</span>
-        </a>
-        <a
-          className="tool"
-          href={"mailto:" + siteConfig.email}
-          aria-label="发邮件"
-        >
-          <EnvelopeSimple weight="regular" />
-          <span className="tip">发邮件</span>
-        </a>
-        <a
-          className="tool"
-          aria-label="随机读一篇"
-          href="/random"
-        >
+        <Socials />
+        <a className="tool" aria-label="随机读一篇" href="/random">
           <DiceFive weight="regular" />
           <span className="tip">随机读一篇</span>
         </a>

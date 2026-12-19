@@ -297,3 +297,41 @@ body:has(.home) .footer {
 .typing{animation-duration:.3s}
 .yawn{transform-box:fill-box;transform-origin:center;animation:yawn 2.4s ease-in-out}
 }
+
+.calling-card .identity {
+  padding-inline: 18px;
+}
+.identity, .profile-note, .profile-banner, .clock-info strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.clock-info strong { max-width: 170px; }
+.calling-card .actions { flex-wrap: wrap; padding-inline: 10px; }
+.calling-card:has(.profile-banner) .identity p { margin-bottom: 16px; }
+.calling-card .identity:not(:has(p)) { margin-bottom: 22px; }
+.profile-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: fit-content;
+  max-width: calc(100% - 36px);
+  border-radius: 16px;
+  padding: 9px 14px;
+  margin: 0 auto 25px;
+  font-size: 14px;
+  line-height: 1.55;
+  text-align: left;
+  color: var(--soft);
+  background: var(--wash);
+}
+.profile-banner svg { flex: none; margin-top: 3px; }
+.portrait .hello { max-width: min(177px, 87%); white-space: normal; overflow-wrap:anywhere; }
+.byline .portrait .hello { max-width: 150px; width: max-content; }
+.season-art { transform-box:fill-box; transform-origin:top center; }
+@media (prefers-reduced-motion: no-preference) {
+  .season-art {animation: festival-sway 3s ease-in-out infinite alternate;}
+  .portrait[data-gesture]:not([data-gesture=""]) .season-art { animation: pop 0.45s var(--ease); }
+}
+@keyframes festival-sway { from {transform:rotate(-6deg)} to {transform: rotate(6deg)} }
+@media(max-width:380px) { .calling-card .actions {gap:6px;} }

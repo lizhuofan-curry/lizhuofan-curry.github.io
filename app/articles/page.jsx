@@ -7,6 +7,7 @@ import { Archive } from "../_components/Archive";
 import { ProjectVisual } from "../_components/ProjectVisual";
 import { ArticleMeta } from "../_components/ArticleMeta";
 import { ArticleStats } from "../_components/Community";
+import { Announcement } from "../_components/Profile";
 import { Bell } from "@phosphor-icons/react/ssr";
 export const metadata = {
   title: "文章",
@@ -29,7 +30,7 @@ export default async function Articles({ searchParams }) {
       <h1 className="sr-only">文章</h1>
       <div className="notice">
         <Bell weight="bold" />
-        <span>这里有 {articles.length} 篇笔记，欢迎来读。</span>
+        <Announcement fallback={`这里有 ${articles.length} 篇笔记，欢迎来读。`} />
         <form className="note-filter">
           {filters.map(([name, label, value, options]) => (
             <select key={name} name={name} aria-label={label} defaultValue={value || ""}>

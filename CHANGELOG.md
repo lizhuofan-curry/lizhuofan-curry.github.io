@@ -1,3 +1,7 @@
+# 2026-12-19 · 首页管理
+
+- 提交 feat: add homepage customization and live preview。app/admin/Console.jsx、Homepage.jsx 和 homepage.css 增加首页预览、发布和多窗口冲突提示。app/_components 下的 HomeCard、Identity、Clock、Portrait、Profile 和 Presence 共享名片、公告及限时装饰。app/articles/page.jsx 显示公告。app/layout.jsx 和 ThemeToggle 保留访客配色。lib/site-api.js 仅为登录后的首页编辑请求扩大请求上限。私有后端独立发布。
+
 # 2026-12-19 · 受信浏览器登录
 
 - 提交 feat: support opt-in trusted browser sign-in。app/admin/Console.jsx 和 admin.css 增加独立的浏览器信任选项及撤销入口。lib/site-api.js 和 lib/site-request.js 将登录会话与受信凭据分开，主备管理入口共用同一验证规则。登录校验和失败计数保留在私有后端。

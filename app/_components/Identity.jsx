@@ -1,19 +1,28 @@
-import { siteConfig } from "../_data/site";
-export function Identity({ compact = false }) {
-  const Title = compact ? "strong" : "h1";
+"use client";
+import { useProfile } from "./Presence";
+import { defaults } from "./Profile";
+export function Identity({ compact = false, preview = false }) {
+  const Title = compact || preview ? "strong" : "h1";
+  const p = useProfile() || defaults;
+  const github = p.links.find(
+    (x) => x.icon === "github" && /^https:\/\/github\.com\/[a-z0-9-]+\/?$/i.test(x.url)
+  );
+  const handle = github && "@" + github.url.split("/")[3];
+  const line = compact ? p.bio : p.signature;
   return (
     <div className="identity">
       <Title>
-        Zhuo{" "}
-        <a href={siteConfig.github} target="_blank" rel="noreferrer">
-          @{siteConfig.github.split("/").pop()}
-        </a>
+        {p.name}{" "}
+        {github &&
+          (preview ? (
+            <span className="preview-handle">{handle}</span>
+          ) : (
+            <a href={github.url} target="_blank" rel="noreferrer">
+              {handle}
+            </a>
+          ))}
       </Title>
-      <p>
-        {compact
-          ? "软件工程学生，喜欢捣鼓 AI 和小工具。"
-          : "学软件工程，写代码，也写笔记。"}
-      </p>
+      {line && <p>{line}</p>}
     </div>
   );
 }

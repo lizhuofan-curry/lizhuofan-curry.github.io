@@ -61,7 +61,7 @@ export default function RootLayout({ children }) {
             __html: `(function(){
  var root=document.documentElement,d=root.dataset;
  function read(k){try{return localStorage.getItem("zhuo-"+k)}catch(e){return null}}
- var t=read("theme"),p=read("palette"),h=read("hue");
+ var t=read("theme"),p=read("palette")||read("default"),h=read("hue");
  d.scheme=["dark","light"].includes(t)?t:"system";
  d.theme=d.scheme==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;
  d.palette=["mint","peach","lilac","custom"].includes(p)?p:"sky";
